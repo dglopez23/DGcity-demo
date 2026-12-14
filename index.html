@@ -400,6 +400,12 @@ input:focus,select:focus{outline:2px solid #7be3c088!important;outline-offset:1p
 .side.tab-in,.layersDrawer.tab-in{animation:gk-tab-in .22s ease-out}
 @keyframes gk-tab-in{from{opacity:0;transform:translate(0,8px)}to{opacity:1;transform:translate(0,0)}}
 @media(prefers-reduced-motion:reduce){.btn,.build{transition:none!important}.build:hover{transform:none}.side.tab-in,.layersDrawer.tab-in{animation:none}}
+
+/* News ticker: single pass (Web Animations), category badge in bold. */
+.urban-log .eventLog .event.news-item{left:0!important;top:50%;display:flex!important;align-items:center;gap:10px;width:max-content;animation:none!important;transform:translate(100vw,-50%);will-change:transform}
+.urban-log .urban-log-label.news-cat{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 9px!important;border-radius:4px;background:#f4c665!important;color:#14232e!important;font-weight:900!important;font-size:12px!important;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
+.urban-log .urban-log-label.news-cat.good{background:#7fd6a0!important}.urban-log .urban-log-label.news-cat.bad{background:#ff8a7a!important;color:#2a0d0a!important}
+.news-body{font-weight:600}
 </style>
 <link rel="stylesheet" href="mobile.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Ciudad Viva", "url": "https://juegos-dglopez.dglopez.chatgpt.site/ciudad-viva/", "description": "Construye y gestiona tu ciudad en 3D gratis: viviendas, carreteras, energía, agua y servicios. Guarda tu partida y continúa con tu cuenta desde otro dispositivo.", "inLanguage": "es", "genre": ["Simulación", "Estrategia", "Construcción de ciudades"], "gamePlatform": "Navegador web con WebGL", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Diego Gálvez López"}}</script>
@@ -1274,7 +1280,7 @@ function addEvent(text,tone='',kind='news'){
  const repeatable=kind==='routine';
  if((!repeatable&&S.newsSeen.includes(text))||S.newsQueue.some(n=>n.text===text))return;
  if(S.newsQueue.length<40)S.newsQueue.push({text,tone,repeatable});
- if(!S.newsActive&&$('#cityAccess').hidden&&$('#startScreen').hidden)presentNextNews();
+ if(!newsTicker.busy&&!newsTicker.timer&&$('#cityAccess').hidden&&$('#startScreen').hidden)presentNextNews();
 }
 const BUILDING_NEWS={
  wind:['Energía · El aerogenerador confirma que hoy también viene a trabajar de cara al viento.','Innovación · El viento aporta electricidad sin presentar factura.'],
@@ -1314,17 +1320,43 @@ function ironicHeadlines(){
  for(const type of new Set(uniqueBuildings().map(b=>b.type)))headlines.push(...(BUILDING_NEWS[type]||[]));
  return headlines;
 }
+// News ticker: one message at a time. Each one crosses the bar once, at a steady reading speed, and the next starts
+// only when it has left the bar, so nothing is cut short or shown twice in a row. Not tied to the saved state.
+let newsTicker={busy:false,anim:null,last:'',timer:0};
+const NEWS_SPEED=MOBILE?60:75,NEWS_GAP_MS=700;
+function newsCategory(item){
+ const t=item.text,i=t.indexOf(' · ');
+ if(i>0&&i<=32&&!/[.:!?]/.test(t.slice(0,i)))return {cat:t.slice(0,i),body:t.slice(i+3)};
+ const c=t.match(/^([A-ZÁÉÍÓÚÑ][^:·]{1,30}):\s+(.+)$/);
+ if(c&&c[1].split(' ').length<=3)return {cat:c[1],body:c[2]};
+ return {cat:item.tone==='bad'?'Aviso':item.ironic?'Actualidad':'Ciudad',body:t};
+}
+function pickNews(){
+ const all=ironicHeadlines(),recent=S.newsRecent||[],fresh=all.filter(t=>!S.newsSeen.includes(t)),pool=fresh.length?fresh:all.filter(t=>!recent.includes(t)&&t!==newsTicker.last);
+ const irony=()=>{const list=pool.length?pool:all;return {text:list[Math.floor(Math.random()*list.length)],tone:'',ironic:true,repeatable:true};};
+ let item=S.newsIronicNext?irony():(S.newsQueue.shift()||irony());
+ while(item&&((!item.repeatable&&S.newsSeen.includes(item.text))||item.text===newsTicker.last))item=S.newsQueue.shift();
+ if(!item){item=irony();if(item.text===newsTicker.last)item={text:'Población · '+Math.round(S.pop)+' habitantes · saldo migratorio reciente '+((S.lastMigrationNet||0)>=0?'+':'')+Math.round(S.lastMigrationNet||0),tone:'',repeatable:true};}
+ return item;
+}
 function presentNextNews(){
- const all=ironicHeadlines(),recent=S.newsRecent||[],fresh=all.filter(t=>!S.newsSeen.includes(t)),pool=fresh.length?fresh:all.filter(t=>!recent.includes(t));
- const irony=(pool.length?pool:all)[Math.floor(Math.random()*(pool.length||all.length))];
- let item;if(S.newsIronicNext)item={text:irony,tone:'',ironic:true,repeatable:true};else item=S.newsQueue.shift()||{text:irony,tone:'',ironic:true,repeatable:true};
- while(item&&!item.repeatable&&S.newsSeen.includes(item.text))item=S.newsQueue.shift();
- if(!item)item={text:'Población · '+Math.round(S.pop)+' habitantes · saldo migratorio reciente '+((S.lastMigrationNet||0)>=0?'+':'')+Math.round(S.lastMigrationNet||0),tone:'',repeatable:true};
+ if(newsTicker.busy)return;
+ const log=$('#eventLog');if(!log)return;
+ const item=pickNews(),all=ironicHeadlines(),recent=S.newsRecent||[];
  if(!S.newsSeen.includes(item.text)){S.newsSeen.push(item.text);if(S.newsSeen.length>1024)S.newsSeen.shift();}
  S.newsRecent=[...recent,item.text].slice(-Math.max(1,Math.min(8,all.length-1)));S.newsIronicNext=!item.ironic;S.newsActive=true;lastNewsAt=performance.now();
- const log=$('#eventLog');log.textContent='';const d=document.createElement('div');d.className='event '+item.tone;
- for(let k=0;k<2;k++){const span=document.createElement('span');span.textContent=item.text;span.style.minWidth=(log.clientWidth||300)+'px';if(k)span.setAttribute('aria-hidden','true');d.appendChild(span);}
- log.appendChild(d);if(item.tone==='bad')soundFx('alert');
+ newsTicker.last=item.text;newsTicker.busy=true;clearTimeout(newsTicker.timer);
+ const {cat,body}=newsCategory(item);
+ log.textContent='';const d=document.createElement('div');d.className='event news-item '+(item.tone||'');
+ const label=log.parentElement?.querySelector('.urban-log-label');
+ if(label){label.textContent=cat;label.className='urban-log-label news-cat '+(item.tone||'');}
+ const x=document.createElement('span');x.className='news-body';x.textContent=body;
+ d.append(x);d.setAttribute('aria-label',cat+': '+body);log.appendChild(d);
+ const from=log.clientWidth||300,width=d.scrollWidth||400,ms=Math.max(6000,(from+width)/NEWS_SPEED*1000);
+ const done=()=>{if(newsTicker.anim!==a)return;newsTicker.busy=false;newsTicker.anim=null;newsTicker.timer=setTimeout(()=>{newsTicker.timer=0;if($('#cityAccess').hidden&&$('#startScreen').hidden)presentNextNews();},NEWS_GAP_MS);};
+ const a=d.animate([{transform:`translate(${from}px,-50%)`},{transform:`translate(${-width}px,-50%)`}],{duration:ms,easing:'linear',fill:'forwards'});
+ newsTicker.anim=a;a.onfinish=done;
+ if(item.tone==='bad')soundFx('alert');
 }
 function cityNews(buildings){
  if(!$('#cityAccess').hidden||!$('#startScreen').hidden)return;
@@ -1333,7 +1365,7 @@ function cityNews(buildings){
  const count=buildings.filter(b=>b.type!=='road').length;
  const milestone=[5,10,25,50,100,250,500].filter(n=>count>=n).at(-1);
  if(milestone)addEvent(`Urbanismo · La ciudad alcanza ${milestone} edificios.`,'good');
- if(!S.newsActive||performance.now()-lastNewsAt>=14000)presentNextNews();
+ if(!newsTicker.busy&&!newsTicker.timer)presentNextNews();
 }
 function showNotice(text){
  if(MOBILE)text=text.replace(/Esc cancela|Esc: cancelar/g,'pulsa Cancelar').replace(/ · Esc/g,'').replace(/R para girar/g,'pulsa Girar').replace(/pulsa R o el botón Girar/g,'pulsa Girar');
@@ -1706,8 +1738,10 @@ function buildThud(){
  e.gain.setValueAtTime(.0001,hit);e.gain.exponentialRampToValueAtTime(.16,hit+.006);e.gain.exponentialRampToValueAtTime(.0001,hit+.34);o.connect(e).connect(out);o.start(hit);o.stop(hit+.38);
  noiseBurst(.16,.05,hit-a.currentTime,420);tone(210,.09,'triangle',.03,hit-a.currentTime+.13,150);
 }
+let lastUiClick=0;
 function soundFx(kind){
  if(!soundEnabled)return;
+ if(kind==='ui'){const now=performance.now();if(now-lastUiClick<90)return;lastUiClick=now;}
  // The build thud lands with the building (the drop animation touches the ground after BORN_MS*DROP_IMPACT).
  if(AUDIO_FILES[kind]&&playSample(kind,kind==='ui'?.08:kind==='firefighters'?.10:kind==='fire'?.12:.27,kind==='build'?BORN_MS*DROP_IMPACT/1000:0))return;
  if(kind==='fire'){noiseBurst(.65,.07,0,950);return;}
@@ -6337,6 +6371,10 @@ $('#debugPanel').addEventListener('change',e=>{
 });
 
 })();
+
+// Subtle click for every button of the game interface (sound toggle respected by soundFx).
+document.addEventListener('click',e=>{const el=e.target.closest?.('button,.btn,[role="button"],summary,label.switch,input[type="checkbox"],input[type="radio"]');if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;soundFx('ui');},true);
+document.addEventListener('change',e=>{if(e.target.matches?.('select,input[type="range"]'))soundFx('ui');},true);
 </script>
 </body>
 </html>
