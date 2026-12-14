@@ -1365,6 +1365,9 @@ function cityNews(buildings){
  const count=buildings.filter(b=>b.type!=='road').length;
  const milestone=[5,10,25,50,100,250,500].filter(n=>count>=n).at(-1);
  if(milestone)addEvent(`Urbanismo · La ciudad alcanza ${milestone} edificios.`,'good');
+ S.adviceSeen??=[];const vacancies=Math.round((S.jobs||0)-(S.employed||0));
+ if(!S.adviceSeen.includes('labour-vacancies')&&vacancies>=10&&(S.unemployment||0)<1&&S.pop>0){S.adviceSeen.push('labour-vacancies');addEvent(`Empleo · Hay ${fmt(vacancies)} puestos sin cubrir: tus comercios ganan menos. Construye viviendas para traer trabajadores.`,'bad');}
+ if(!S.adviceSeen.includes('labour-unemployment')&&(S.unemployment||0)>=15&&(S.workforce||0)>=20){S.adviceSeen.push('labour-unemployment');addEvent('Empleo · Hay vecinos sin trabajo: el paro resta satisfacción. Construye comercios o industria para crear empleo.','bad');}
  if(!newsTicker.busy&&!newsTicker.timer)presentNextNews();
 }
 function showNotice(text){
@@ -1650,6 +1653,14 @@ function tone(freq,dur=.09,type="sine",gain=.08,delay=0,endFreq=null){
   g.gain.setValueAtTime(.0001,a.currentTime+delay);g.gain.exponentialRampToValueAtTime(gain,a.currentTime+delay+.008);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+delay+dur);
   o.connect(g).connect(masterGain||a.destination);o.start(a.currentTime+delay);o.stop(a.currentTime+delay+dur+.025);
 }
+// Interface click: a soft, short "tock" (a damped wooden-key body plus a tiny bright transient), a little different each time.
+function uiClick(){
+  const a=ensureAudio();if(!a)return;const t=a.currentTime+.002,v=.96+Math.random()*.08,out=masterGain||a.destination;
+  const body=a.createOscillator(),bg=a.createGain();body.type='sine';body.frequency.setValueAtTime(1150*v,t);body.frequency.exponentialRampToValueAtTime(640*v,t+.045);
+  bg.gain.setValueAtTime(.0001,t);bg.gain.exponentialRampToValueAtTime(.16,t+.003);bg.gain.exponentialRampToValueAtTime(.0001,t+.06);body.connect(bg).connect(out);body.start(t);body.stop(t+.07);
+  const frames=Math.floor(a.sampleRate*.012),buf=a.createBuffer(1,frames,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<frames;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/frames,3);
+  const n=a.createBufferSource(),hp=a.createBiquadFilter(),ng=a.createGain();n.buffer=buf;hp.type='bandpass';hp.frequency.value=3800*v;hp.Q.value=1.2;ng.gain.value=.09;n.connect(hp).connect(ng).connect(out);n.start(t);
+}
 function noiseBurst(dur=.08,gain=.055,delay=0,lowpass=1400){
   const a=ensureAudio();if(!a)return;
   const frames=Math.max(1,Math.floor(a.sampleRate*dur)),buf=a.createBuffer(1,frames,a.sampleRate),data=buf.getChannelData(0);
@@ -1741,7 +1752,7 @@ function buildThud(){
 let lastUiClick=0;
 function soundFx(kind){
  if(!soundEnabled)return;
- if(kind==='ui'){const now=performance.now();if(now-lastUiClick<90)return;lastUiClick=now;}
+ if(kind==='ui'){const now=performance.now();if(now-lastUiClick<90)return;lastUiClick=now;uiClick();return;}
  // The build thud lands with the building (the drop animation touches the ground after BORN_MS*DROP_IMPACT).
  if(AUDIO_FILES[kind]&&playSample(kind,kind==='ui'?.08:kind==='firefighters'?.10:kind==='fire'?.12:.27,kind==='build'?BORN_MS*DROP_IMPACT/1000:0))return;
  if(kind==='fire'){noiseBurst(.65,.07,0,950);return;}
@@ -2242,8 +2253,8 @@ function renameCity(name){const clean=String(name||'').trim();if(!clean||clean.l
 
 const CITY_GUIDE=[
  ['#buildDrawerTab','1 de 6 · Amplía la calle central','Ya tienes Ayuntamiento y una carretera de lado a lado. Extiende esa red con un tramo: todas las carreteras deben conectar con ella; no se permiten calles aisladas.','road',7],
- ['#buildDrawerTab','2 de 6 · Dos viviendas','Elige Vivienda y coloca dos casas en parcelas claras que toquen un lado de tu carretera. Deja espacio para alargar la calle.','residential',2],
- ['#buildDrawerTab','3 de 6 · Trabajo para tus vecinos','Coloca un comercio conectado a tus viviendas: los negocios aportan ingresos, además de los impuestos. Mira el Balance por hora resaltado: es es ingresos menos gastos. Si el dinero cae por debajo de cero, la ciudad entra en bancarrota. ¡No gastes tu último euro!','commercial',1],
+ ['#buildDrawerTab','2 de 6 · Dos viviendas','Elige Vivienda y coloca dos casas en parcelas claras que toquen un lado de tu carretera. Las viviendas traen vecinos: el 70% busca trabajo y todos pagan impuestos.','residential',2],
+ ['#buildDrawerTab','3 de 6 · Trabajo para tus vecinos','Coloca un comercio conectado a tus viviendas. El dinero sale de los comercios y de los impuestos. Un comercio gana según su plantilla: con la mitad de trabajadores, la mitad de dinero; y sin mercancías de la industria (N2) rinde al 70%. En Mercado laboral, 0% de paro con vacantes significa que faltan vecinos: construye viviendas. El Balance por hora es ingresos menos gastos: si el dinero baja de cero, bancarrota.','commercial',1],
  ['#buildDrawerTab','4 de 6 · Agua para empezar','Coloca un depósito de agua junto a la carretera. La conexión eléctrica inicial ya da energía: podrás construir tu propia central al llegar a ciudad N2.','water',1],
  ['#dataTab','5 de 6 · Comprueba los suministros','Abre Datos. El primer número es el consumo y el segundo, la capacidad. Rojo significa déficit; el texto indica el margen disponible. Amplía la red si falta agua o electricidad.'],
  ['#inspectBtn','6 de 6 · Inspecciona y juega','Pulsa el Ayuntamiento para regular impuestos: crece automáticamente con la ciudad y desbloquea ordenanzas en N2, con beneficios y costes. La lupa permite consultar y mejorar los demás edificios. Después activa ▶ para que lleguen vecinos. Arrastra para girar la cámara, botón derecho para desplazarla y rueda para acercarte.']
@@ -5530,7 +5541,7 @@ function renderUI(recalculate=true){
   $("#balance").textContent=(S.balance>=0?"+":"")+euro(perClockHour(S.balance))+"/hora";
   $("#balance").className="value "+(S.balance>=0?"good":"bad");
   $("#population").textContent=Math.round(S.pop).toLocaleString("es-ES");
-  $('#employment').textContent=`${S.unemployment.toLocaleString('es-ES',{maximumFractionDigits:1})}% paro`;
+  {const vac=Math.max(0,Math.round(S.jobs-S.employed));$('#employment').textContent=`${S.unemployment.toLocaleString('es-ES',{maximumFractionDigits:1})}% paro`+(vac>0?` · ${fmt(vac)} vacantes`:'');$('#employment').classList.toggle('bad',vac>0&&S.unemployment<1);}
   $('#employmentDetail').textContent=`${fmt(S.jobs)} puestos · ${fmt(S.jobs-S.employed)} vacantes · ${fmt(S.unemployed)} en paro`;
   $('#populationDetail').textContent=`${fmt(S.workforce)} activos · ${fmt(S.inactive)} no activos`;
   $('#employment').title=`${fmt(S.employed)} ocupados · ${fmt(S.unemployed)} parados · ${fmt(S.jobs-S.employed)} puestos libres`;
