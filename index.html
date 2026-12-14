@@ -3695,14 +3695,16 @@ function visualHour(){return S.clock??S.day;}
 /* ---------- Seasons: 30-day months, 3-month seasons, the year starts on 1 March (spring) ---------- */
 const MONTHS=['marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre','enero','febrero'];
 const SEASONS=['Primavera','Verano','Otoño','Invierno'];
-function calendarDay(t=visualHour()){return Math.floor(Math.max(0,t)/24);}
+// The city is founded on 1 August (day 150 of the March-based year), in high summer. Applied to every game, saved ones included.
+const CALENDAR_START_DAY=150;
+function calendarDay(t=visualHour()){return Math.floor(Math.max(0,t)/24)+CALENDAR_START_DAY;}
 function dayOfYear(t=visualHour()){return ((calendarDay(t)%360)+360)%360;}
 function seasonIndex(t=visualHour()){return debugTools.season??Math.floor(dayOfYear(t)/90);}
 function calendarDate(t=visualHour()){const d=dayOfYear(t),m=Math.floor(d/30);return {day:d%30+1,month:MONTHS[m],season:SEASONS[seasonIndex(t)],year:Math.floor(calendarDay(t)/360)+1};}
 // Weights of spring, summer, autumn and winter for the colours: one season at a time, blended over a week at each change.
 function seasonWeights(t=visualHour()){
  const w=[0,0,0,0];if(debugTools.season!=null){w[debugTools.season]=1;return w;}
- const d=((t/24)%360+360)%360,i=Math.floor(d/90),x=d-90*i,ss=v=>v*v*(3-2*v);
+ const d=((Math.max(0,t)/24+CALENDAR_START_DAY)%360+360)%360,i=Math.floor(d/90),x=d-90*i,ss=v=>v*v*(3-2*v);
  if(x<3.5){const k=ss((x+3.5)/7);w[i]=k;w[(i+3)%4]=1-k;}else if(x>86.5){const k=ss((x-86.5)/7);w[i]=1-k;w[(i+1)%4]=k;}else w[i]=1;
  return w;
 }
@@ -6271,7 +6273,7 @@ function debugAction(action,el){
   case 'day+1':S.clock=visualHour()+24;break;
   case 'day+7':S.clock=visualHour()+24*7;break;
   case 'month+1':S.clock=visualHour()+24*30;break;
-  case 'season+1':{const t=visualHour();S.clock=(Math.floor(calendarDay(t)/90)+1)*90*24+((t%24)+24)%24;break;}
+  case 'season+1':{const t=visualHour();S.clock=((Math.floor(calendarDay(t)/90)+1)*90-CALENDAR_START_DAY)*24+((t%24)+24)%24;break;}
   case 'rain':S.weather.rainUntil=S.day+24;S.weather.stormUntil=0;addEvent('Debug · Empieza a llover.','','routine');break;
   case 'storm':S.weather.rainUntil=S.day+24;S.weather.stormUntil=S.day+24;addEvent('Debug · Tormenta eléctrica.','bad','routine');break;
   case 'bolt':{const t=S.selected!=null?S.grid[S.selected]:null;strikeLightning(true,t&&t.type!=='road'?t:null);break;}
