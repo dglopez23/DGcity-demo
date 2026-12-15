@@ -40,3 +40,12 @@ body.mobile-mode{--nav-h:58px;--safe-bottom:env(safe-area-inset-bottom,0px);--sa
 .mobile-mode.mobile-portrait .app{visibility:hidden}
 @media(orientation:landscape) and (max-height:600px){.mobile-mode #inventoryDrawer{left:auto!important;right:8px!important;width:48%!important;max-height:calc(100dvh - 82px)!important}.mobile-mode #mobileActions{width:auto;left:8px;right:8px;padding:4px}.mobile-mode #mobileHint{width:auto;align-self:center}.mobile-mode #mobileCamera{right:8px}.mobile-mode #cityGuide{max-height:calc(100dvh - 200px)}}
 .mobile-mode #mobileNav{grid-template-columns:repeat(6,minmax(0,1fr))}.mobile-mode #mobileNav #undoBtn::after{content:'Deshacer';display:block}.mobile-mode #mobileNav button:disabled{opacity:.4}
+
+/* Plan, accounts and album share the data sheet. */
+.mobile-mode #planNav button{min-height:44px}
+.mobile-mode #albumShortcut{min-height:28px;padding:3px 9px}
+.mobile-mode #planBox{font-size:14px}
+@media(min-width:700px){
+ .mobile-mode #planBody:has(.cityPrint){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .mobile-mode #planBody>small,.mobile-mode #planBody>p{grid-column:1/-1}
+}

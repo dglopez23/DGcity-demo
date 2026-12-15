@@ -408,6 +408,43 @@ input:focus,select:focus{outline:2px solid #7be3c088!important;outline-offset:1p
 .news-body{font-weight:600}
 </style>
 <link rel="stylesheet" href="mobile.css">
+<style>
+#budgetShortcut .value{display:block}
+#budgetShortcut,#albumShortcut{pointer-events:auto;color:inherit;font:inherit;cursor:pointer;appearance:none;border:0;background:transparent}
+#budgetShortcut:hover,#albumShortcut:hover,#budgetShortcut:focus-visible,#albumShortcut:focus-visible{outline:2px solid #93e8c2;outline-offset:3px;border-radius:6px}
+#budgetShortcut .label{display:block}
+#albumShortcut{border-radius:8px;color:#a7f3d0;font-size:12px;padding:3px 6px;background:#a7f3d014;white-space:nowrap;vertical-align:middle}
+#cityLevel{display:inline}
+#planBox{clear:both;margin:4px 0 12px;color:#e5f1ed;background:#112831;border:1px solid #83c4b344;border-radius:14px;overflow:hidden;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+#planNav{display:flex;padding:5px;gap:3px;background:#071e26}
+#planNav button{flex:1;cursor:pointer;min-height:38px;border:0;border-radius:9px;font:inherit;font-weight:650;color:#bbd5d9;background:transparent;padding:4px}
+#planNav button[aria-pressed=true]{color:#102a31;background:#9ce7c1}
+#planNav button:focus-visible{outline:2px solid #f5ce75}
+#planBody{padding:12px;overflow-wrap:anywhere}
+#planBody small{display:block;letter-spacing:.1em;color:#9ad5ce;font-weight:700;font-size:10px}
+#planBody h3{margin:4px 0;font-size:18px}
+#planBody p{margin:6px 0;color:#d0dfdf}
+#planBody hr{border:0;border-top:1px solid #ffffff20;margin:12px 0}
+#planBody strong{color:#ffda8a}
+#planBody .planLoss{color:#ffab9c}
+.planLine{display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin:6px 0 3px}
+.planLine>:last-child{text-align:right;flex-shrink:0;max-width:60%}
+.goalTrack{height:5px;background:#39505a;border-radius:6px;overflow:hidden}
+.goalTrack i{display:block;height:100%;background:#83dfbd}
+.cityPrint{margin-top:14px;padding-bottom:10px;border-bottom:1px solid #ffffff20}
+.cityPrint>div:first-child{position:relative;max-width:320px;margin:auto;background:#ede2c6;padding:4px;border-radius:4px}
+.cityPrint svg{width:100%;display:block}
+.cityPrint:not(.stamped) svg{filter:grayscale(.88);opacity:.66}
+.cityPrint>div:first-child span{position:absolute;right:9px;top:10px;background:#0e343c;color:#fff4d6;font-weight:bold;padding:4px 7px;border-radius:4px;transform:rotate(5deg);border:1px dashed}
+#citySave.temporarySave{outline:2px solid #ffab9c}
+#albumShortcut.newPrint{color:#152f39;background:#ffdb8d}
+#planBox{background:var(--gk-card,#112831)}
+#planNav button[aria-pressed=true]{background:var(--gk-mint,#9ce7c1)}
+@media(prefers-reduced-motion:no-preference){
+ .dual-progress i{transition:width .4s ease}
+ #planBox{animation:buildingPanelIn .25s ease-out}
+}
+</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Ciudad Viva", "url": "https://juegos-dglopez.dglopez.chatgpt.site/ciudad-viva/", "description": "Construye y gestiona tu ciudad en 3D gratis: viviendas, carreteras, energía, agua y servicios. Guarda tu partida y continúa con tu cuenta desde otro dispositivo.", "inLanguage": "es", "genre": ["Simulación", "Estrategia", "Construcción de ciudades"], "gamePlatform": "Navegador web con WebGL", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Diego Gálvez López"}}</script>
 </head>
 <body>
@@ -417,7 +454,7 @@ input:focus,select:focus{outline:2px solid #7be3c088!important;outline-offset:1p
         <div class="sub">Más impuestos aumentan la recaudación, pero reducen satisfacción y atractivo residencial.</div>
       </div><div id="ordinanceList"></div></div></section>
 <section id="startScreen" class="game-screen" role="dialog" aria-modal="true" aria-labelledby="startTitle">
- <div class="start-card"><div class="start-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p class="screen-kicker">TU CIUDAD · TU HISTORIA</p><h1 id="startTitle">DG<span>city</span></h1><p>De las primeras calles a una ciudad llena de vida.</p><button class="btn primary-action" id="startPlay">Entrar a mi ciudad</button><p class="screen-note">Continúa tu ciudad o funda una nueva.</p><p class="start-controls"><b>Controles:</b> arrastra para girar · botón derecho para desplazarte · rueda para hacer zoom</p><div class="start-hints"><span>Construye</span><span>Conecta</span><span>Hazla crecer</span></div></div>
+ <div class="start-card"><div class="start-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p class="screen-kicker">TU CIUDAD · TU HISTORIA</p><h1 id="startTitle">DG<span>city</span></h1><p>De las primeras calles a una ciudad llena de vida.</p><button class="btn primary-action" id="startPlay">Entrar a mi ciudad</button><p class="screen-note">Tu ciudad se guarda en este navegador. Completa encargos y colecciona ocho postales.</p><p class="start-controls"><b>Controles:</b> arrastra para girar · botón derecho para desplazarte · rueda para hacer zoom</p><div class="start-hints"><span>Construye</span><span>Conecta</span><span>Hazla crecer</span></div></div>
 </section>
 <section id="emergencyScreen" class="game-screen emergency" hidden role="dialog" aria-modal="true" aria-labelledby="emergencyTitle"><div class="emergency-card"><p class="screen-kicker">TESORERÍA MUNICIPAL</p><h2 id="emergencyTitle">Tu ciudad necesita un rescate</h2><div id="emergencyBalance"></div><p id="emergencyMessage"></p><div id="emergencyLoanSlot"><div id="loanForm"><label>Importe (€)<input id="loanAmount" type="number" min="1" step="1" placeholder="Importe máximo disponible"></label><label>Plazo<select id="loanMonths"><option value="1.5">1,5 meses · 6% total</option><option value="3" selected>3 meses · 12% total</option><option value="6">6 meses · 24% total</option></select></label><p id="loanQuote"></p><button class="btn" id="borrowBtn">Pedir préstamo</button></div></div><button class="btn danger-action" id="endCity">Rechazar rescate · Game Over</button><button class="btn primary-action" id="restartCity" hidden>Crear una nueva ciudad</button></div></section>
 <div hidden id="cityAccess" class="city-access" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
@@ -462,10 +499,10 @@ input:focus,select:focus{outline:2px solid #7be3c088!important;outline-offset:1p
 <aside class="urban-log" aria-label="Noticias"><span class="urban-log-label">NOTICIAS</span><div class="eventLog" id="eventLog" aria-live="polite"></div></aside>
   <div class="hud">
     <div class="hudCard"><div class="label">◈ Tesorería</div><div class="value" id="money">15.000 €</div></div>
-    <div class="hudCard"><div class="label">↗ Balance por hora</div><div class="value" id="balance">0 €</div></div>
+    <button type="button" class="hudCard" id="budgetShortcut" title="Abrir presupuesto y previsión"><span class="label">Balance por hora ↗</span><span class="value" id="balance">0 €</span></button>
     <div class="hudCard"><div class="label">♟ Población</div><div class="value" id="population">0</div><div class="sub" id="populationDetail"></div></div>
     <div class="hudCard"><div class="label">⚒ Mercado laboral</div><div class="value" id="employment">0 / 0</div><div class="sub" id="employmentDetail"></div></div>
-    <div class="hudCard"><div class="value" id="cityLevel">Nivel 1 · Caserío</div><div class="dual-progress"><div><span id="populationGoal"></span><div class="city-progress-track"><i id="cityProgressFill"></i></div></div><div><span id="happinessGoal"></span><div class="city-progress-track happiness-track"><i id="happinessProgressFill"></i></div></div></div></div>
+    <div class="hudCard"><span class="value" id="cityLevel">Nivel 1 · Caserío</span> <button type="button" id="albumShortcut" title="Encargos y postales">✉ Álbum</button><div class="dual-progress"><div><span id="populationGoal"></span><div class="city-progress-track"><i id="cityProgressFill"></i></div></div><div><span id="happinessGoal"></span><div class="city-progress-track happiness-track"><i id="happinessProgressFill"></i></div></div></div></div>
   </div>
 
   <div class="main">
@@ -521,6 +558,10 @@ input:focus,select:focus{outline:2px solid #7be3c088!important;outline-offset:1p
     </div>
 
     <div class="side" id="dataDrawer">
+      <section id="planBox" aria-label="Plan de ciudad">
+        <div id="planNav"><button id="tabPlan" aria-pressed="true">Plan</button><button id="tabCuentas" aria-pressed="false">Cuentas</button><button id="tabÁlbum" aria-pressed="false">Álbum</button></div>
+        <div id="planBody"></div>
+      </section>
       <div class="panel" id="loanPanel" hidden><div class="panelTitle">Préstamo de emergencia</div><p id="loanStatus"></p><button class="btn" id="repayLoan" hidden>Amortizar préstamo completo</button></div>
       <div class="panel">
         <div class="panelTitle"><span>Servicios y calidad urbana</span><span id="happinessText">60</span></div>
@@ -717,7 +758,7 @@ function goodsCanPlace(type,level,cells,previous=0){
 let goodsRoutes=[];
 function computeGoods(buildings,comp,powerRatio,waterRatio){
  const groups={};goodsRoutes=[];S.goodsCap=0;S.goodsUse=0;S.goodsDelivered=0;
- for(const b of uniqueBuildings()){b.goodsOutput=0;b.goodsReceived=0;b.goodsCoverage=0;b.industryEfficiency=0;}
+ for(const b of uniqueBuildings()){b.salesFactor=1;b.goodsOutput=0;b.goodsReceived=0;b.goodsCoverage=0;b.industryEfficiency=0;}
  for(const b of buildings){const c=buildingComponent(b,comp);if(c<0)continue;const d=buildingDef(b),g=groups[c]??={capacity:0,demand:0,producers:[],consumers:[]};
   if(isIndustry(b)){b.industryEfficiency=clamp((b.workers||0)/(d.jobs[b.level]||1),0,1)*Math.min(powerRatio,waterRatio)*(b.fire?.35:1);b.industryEfficiency*=isFlooding()?.85:1;b.goodsOutput=d.goods[b.level]*b.industryEfficiency;g.capacity+=b.goodsOutput;g.producers.push(b);}
   const demand=goodsDemand(b.type,b.level);if(demand){g.demand+=demand;g.consumers.push(b);}
@@ -725,6 +766,13 @@ function computeGoods(buildings,comp,powerRatio,waterRatio){
  for(const [c,g] of Object.entries(groups)){
   S.goodsCap+=g.capacity;S.goodsUse+=g.demand;
   const ratio=g.demand?Math.min(1,g.capacity/g.demand):1,producers=g.producers.filter(b=>b.goodsOutput>1e-8).sort((a,b)=>a.anchor-b.anchor);let index=0,remaining=producers[0]?.goodsOutput||0;
+  // A regional contract buys one basic factory's output at full price.
+  // Local orders expand the market. Surplus still earns 65% on export.
+  const domestic=g.producers.reduce((sum,b)=>sum+(b.type==='port'?0:b.goodsOutput),0);
+  const localShare=g.capacity?Math.min(1,g.demand/g.capacity):0;
+  const surplus=Math.max(0,domestic*(1-localShare)-DEF.heavy_industry.goods[1]);
+  const salesFactor=domestic?1-.35*surplus/domestic:1;
+  for(const b of g.producers)b.salesFactor=salesFactor;
   for(const b of g.consumers.sort((a,b)=>a.anchor-b.anchor)){
    let pending=goodsDemand(b.type,b.level)*ratio;
    while(pending>1e-8&&index<producers.length){const factory=producers[index],quantity=Math.min(pending,remaining),src=roadAccessCells(factory).filter(r=>comp[r]===Number(c)),targets=new Set(roadAccessCells(b).filter(r=>comp[r]===Number(c))),path=shortestRoadPath(src,targets);
@@ -988,7 +1036,7 @@ function openMunicipality(){if(MOBILE)mobileClosePanels();migrateMunicipality();
 
 function newState(seed=true){
  const mapSeed=Math.floor(Math.random()*1000000);
- const state={inventory:[],weather:{checkedDay:0,rainUntil:0,floodStart:0,floodUntil:0},ordinance:null,ordinanceEverActivated:false,civicRoad:null,municipalVersion:0,cityName:'Mi ciudad',dayNight:true,tutorialDone:false,tutorialStep:0,adviceSeen:[],newsSeen:[],newsQueue:[],newsIronicNext:false,newsActive:false,manualRotation:null,mapSeed,river:generateWater(mapSeed),layer:'none',roadAction:'build',goodsCap:0,goodsUse:0,goodsDelivered:0,goodsByComponent:{},researchPoints:0,technologies:[],loan:null,
+ const state={postcards:[],inventory:[],weather:{checkedDay:0,rainUntil:0,floodStart:0,floodUntil:0},ordinance:null,ordinanceEverActivated:false,civicRoad:null,municipalVersion:0,cityName:'Mi ciudad',dayNight:true,tutorialDone:false,tutorialStep:0,adviceSeen:[],newsSeen:[],newsQueue:[],newsIronicNext:false,newsActive:false,manualRotation:null,mapSeed,river:generateWater(mapSeed),layer:'none',roadAction:'build',goodsCap:0,goodsUse:0,goodsDelivered:0,goodsByComponent:{},researchPoints:0,technologies:[],loan:null,
     grid:Array.from({length:W*H},()=>null),landUnlocked:makeInitialLand(),
     debug:false,money:15000,day:8,clock:8,year:1,tax:10,cityLevel:1,tool:"inspect",selected:null,selectedLand:null,
     pop:0,entertainment:50,health:55,education:25,security:65,fireSafety:70,pollution:0,happiness:60,
@@ -1165,6 +1213,12 @@ function unlockTechnology(){return false;}
 function currentResearchTarget(){return null;}
 // Match the employment allocation used by calc; research is a capacity, never a stock.
 function researchNetwork(buildings,rc){
+ // Ordinary districts need neither a second labour allocation nor a power solver.
+ if(!buildings.some(b=>b.type==='research'||researchDemand(b.type,b.level))){
+  S.researchCap=S.researchUse=S.researchPoints=0;
+  for(const b of buildings)b.researchEfficiency=1;
+  return;
+ }
  const active=buildings.filter(b=>operational(b.anchor)),homes=active.filter(isHome),employers={},population={};
  for(const h of homes){const c=buildingComponent(h,rc.comp);population[c]=(population[c]||0)+(h.occ||0);}
  const ids=Object.keys(population),workers=apportion(Math.round(Math.round(homes.reduce((n,h)=>n+(h.occ||0),0))*.7),ids.map(c=>population[c]));
@@ -1243,7 +1297,7 @@ function renderResearchAndLoan(){
  $('#goodsStatus').textContent=utilityStatus(S.goodsUse||0,S.goodsCap||0,S.goodsDelivered||0);
  const key=ORDER.map(buildingLocked).join(',');if(key!==researchUIKey){researchUIKey=key;renderPalette();}
  $('#loanPanel').hidden=S.debug||(!S.loan&&S.money>0);$('#loanForm').hidden=!!S.loan;
- $('#loanStatus').textContent=S.loan?`Pendiente: ${euro(S.loan.remaining)} · ${hourly(S.loan.hourly)} · ${Math.ceil(S.loan.remaining/S.loan.hourly/24)} días restantes`:`Solo en bancarrota · límite ${euro(loanLimit())} · un préstamo a la vez`;
+ $('#loanStatus').textContent=S.loan?`Pendiente: ${euro(S.loan.remaining)} · ${hourly(S.loan.hourly)} · ${Math.ceil(clockHours(S.loan.remaining/S.loan.hourly)/24)} días restantes`:`Solo en bancarrota · límite ${euro(loanLimit())} · un préstamo a la vez`;
  $('#repayLoan').hidden=!S.loan;$('#repayLoan').disabled=!S.loan||S.money<S.loan.remaining;
  $('#loanAmount').max=loanLimit();
  const amount=Number($('#loanAmount').value)||loanLimit(),months=Number($('#loanMonths').value)||6,quote=loanTerms(amount,months);
@@ -1380,10 +1434,18 @@ let calculationCache=null;
 function uniqueBuildings(){return calculationCache?.buildings||[...new Set(S.grid.filter(Boolean))];}
 let activeRoadAccessCache=null,roadTopology=null;
 function ensureRoadTopology(){
- const key=S.grid.map(b=>b?[b.type,b.anchor,b.level,b.w,b.h].join(':'):'').join('|');
- if(!roadTopology||roadTopology.grid!==S.grid||roadTopology.key!==key||roadTopology.cells.some((b,i)=>S.grid[i]!==b)){const adjacency=new Map();for(let i=0;i<S.grid.length;i++)if(S.grid[i]?.type==='road')adjacency.set(i,neighbors(i).filter(n=>S.grid[n]?.type==='road'));roadTopology={grid:S.grid,cells:S.grid.slice(),key,adjacency,access:new Map(),roads:null,routes:new Map()};}
+ // Compare references and previous scalar values, including in-place upgrades.
+ if(roadTopology?.grid===S.grid&&roadTopology.cells.every((cell,i)=>{
+  const b=S.grid[i];
+  return cell===b&&(!b||sameFootprint(roadTopology.shapes[i],b));
+ }))return roadTopology;
+ const adjacency=new Map();
+ for(let i=0;i<S.grid.length;i++)if(S.grid[i]?.type==='road')adjacency.set(i,neighbors(i).filter(n=>S.grid[n]?.type==='road'));
+ roadTopology={grid:S.grid,cells:S.grid.slice(),shapes:S.grid.map(b=>b&&footprintState(b)),adjacency,access:new Map(),roads:null,routes:new Map()};
  return roadTopology;
 }
+function footprintState(b){return {type:b.type,anchor:b.anchor,level:b.level,w:b.w,h:b.h,rot:b.rot};}
+function sameFootprint(a,b){return a.type===b.type&&a.anchor===b.anchor&&a.level===b.level&&a.w===b.w&&a.h===b.h&&a.rot===b.rot;}
 function roadAccessCells(b){
   const cached=activeRoadAccessCache?.get(b);if(cached)return cached;
   const out=[];
@@ -1836,20 +1898,24 @@ const SERVICE_RULES={
 };
 function localServices(homes,buildings,pollution,powerRatio=1,waterRatio=1){
  const result={},pop=homes.reduce((a,h)=>a+(h.occ||0),0),rc=roadComponents();
- const networks=new Map([...homes,...buildings].map(b=>[b,new Set(roadAccessCells(b).map(r=>rc.comp[r]).filter(c=>c!=null))]));
+ const networks=new Map(buildings.filter(b=>isHome(b)||DEF[b.type].serviceKind).map(b=>[b,new Set(roadAccessCells(b).map(r=>rc.comp[r]).filter(c=>c!=null))]));
  for(const [kind,rule] of Object.entries(SERVICE_RULES)){
   const sources=buildings.filter(b=>DEF[b.type].serviceKind===kind&&operational(b.anchor)),ratios=homes.map(()=>0);
   for(const b of sources){
    const d=buildingDef(b),range=influenceRadius(b),floor=b.type==='hospital'?.58:b.type==='university'?.35:rule.global;
+   const connected=networks.get(b);
    const weights=homes.map(h=>{
     if(!operational(h.anchor))return 0;
     if(d.globalService)return 1;
-    if(![...networks.get(h)].some(c=>networks.get(b).has(c)))return 0;
+    let linked=false;
+    for(const c of networks.get(h))if(connected.has(c)){linked=true;break;}
+    if(!linked)return 0;
     return floor+(1-floor)*Math.max(0,1-gridDistance(h,b)/range);
    });
    const denominator=weights.reduce((a,w,i)=>a+w*Math.max(1,homes[i].occ||0),0);if(!denominator)continue;
    const staffing=d.globalService?clamp((b.workers||0)/(d.jobs[b.level]||1),0,1):1;
-   homes.forEach((h,i)=>{ratios[i]+=d.coverage[b.level]*serviceEfficiency(b.type,powerRatio,waterRatio)*researchFactor(b)*goodsFactor(b)*staffing*weights[i]/denominator;});
+   const capacity=d.coverage[b.level]*serviceEfficiency(b.type,powerRatio,waterRatio)*researchFactor(b)*goodsFactor(b)*staffing;
+   homes.forEach((h,i)=>{ratios[i]+=capacity*weights[i]/denominator;});
   }
   let weighted=0,total=0;
   homes.forEach((h,i)=>{
@@ -1876,7 +1942,7 @@ function calc(){
   let upkeep=0,totalJobs=0;
   const rc=roadComponents(),workforceByComp={},jobsByComp={},employersByComp={};
   researchNetwork(buildings,rc);
-  for(const b of uniqueBuildings())if(!operational(b.anchor)){b.currentIncome=0;b.netIncome=0;b.netPollution=0;b.workers=S.debug?(buildingDef(b).jobs?.[b.level]||0):0;b.serviceEfficiency=0;}
+  for(const b of uniqueBuildings())if(!operational(b.anchor)){b.currentIncome=0;b.incomeBreakdown=null;b.netIncome=0;b.netPollution=0;b.workers=S.debug?(buildingDef(b).jobs?.[b.level]||0):0;b.serviceEfficiency=0;}
 
   for(const b of buildings){
     const d=buildingDef(b),l=b.level;upkeep+=(d.upkeep?.[l]||0);b.currentIncome=0;b.workers=0;b.incomeBreakdown=null;
@@ -1937,7 +2003,7 @@ function calc(){
 
   const eduServiceFactor=eduPenalty?clamp(education/100,.45,1):1,healthFactor=healthPenalty?clamp(health/100,.5,1):1,securityFactor=securityPenalty?clamp(security/100,.55,1):1;
   const universityBoost=Math.min(.20,buildings.filter(b=>b.type==="university"&&operational(b.anchor)).reduce((s,b)=>s+.04*b.level*(b.serviceEfficiency??1),0));
-  let cityIncome=0;
+  let cityIncome=0,industrialIncome=0;
   for(const b of buildings){
     if(!operational(b.anchor))continue;const d=buildingDef(b),l=b.level;if(!d.income)continue;
     const workerCap=d.jobs?.[l]||0,workerRatio=workerCap?clamp((b.workers||0)/workerCap,0,1):0;
@@ -1955,7 +2021,7 @@ function calc(){
      const supply=Math.min(powerRatio,waterRatio);
      b.currentIncome=commercialRevenue(d.income[l],b.workers,workerCap,supply,environment)*goodsFactor(b);
      b.incomeBreakdown={base:d.income[l],staffBase:d.income[l]*workerRatio,workerRatio,supply,environment,goods:goodsFactor(b),reasons};
-    }else if(isIndustry(b)){b.currentIncome=d.income[l]*b.industryEfficiency;
+    }else if(isIndustry(b)){b.currentIncome=d.income[l]*b.industryEfficiency*b.salesFactor;
     }else{
      const effectiveEducation=eduPenalty?education:Math.max(50,education);
      let eff=workerRatio*powerRatio*waterRatio*(.55+effectiveEducation/220)*healthFactor*securityFactor*eduServiceFactor;
@@ -1963,10 +2029,13 @@ function calc(){
      if(S.crimeDays>0)eff*=1-.24*(ordinanceIs('security')?.7:1);
      eff*=clamp(1-S.avgTraffic/170,.45,1);b.currentIncome=(d.income[l]||0)*eff;
     }
-    if(isFlooding()&&!isIndustry(b)){b.currentIncome*=.8;if(b.incomeBreakdown)b.incomeBreakdown.flood=.8;}cityIncome+=b.currentIncome;
+    if(isFlooding()&&!isIndustry(b)){b.currentIncome*=.8;if(b.incomeBreakdown)b.incomeBreakdown.flood=.8;}cityIncome+=b.currentIncome;if(isIndustry(b))industrialIncome+=b.currentIncome;
   }
   const taxCompliance=clamp(1-Math.max(0,S.tax-14)*.025,.65,1);
   const taxIncome=(employed*S.tax*.0042+pop*S.tax*.0018)*taxCompliance*(ordinanceIs('housing')?.9:1);
+  const commerce=cityIncome-industrialIncome;
+  S.budget={commerce,industrialIncome,taxIncome,upkeep};
+  S.housingCapacity=homes.reduce((sum,h)=>sum+buildingDef(h).cap[h.level],0);
   cityIncome+=taxIncome;
   const rawPop=homes.reduce((a,h)=>a+(h.occ||0),0);
   for(const b of buildings){const d=buildingDef(b),l=b.level;b.netIncome=(b.currentIncome||0)-(d.upkeep[l]||0)+(isHome(b)&&rawPop>0?taxIncome*(b.occ||0)/rawPop:0);b.netPollution=operational(b.anchor)?buildingEmissions(b)-(d.pollutionReduce?.[l]||0)*(b.serviceEfficiency??1):0;}
@@ -2038,18 +2107,26 @@ function advance(hours){
   if(S.gameOver||(!S.debug&&S.money<0)){renderEmergency();return;}
   if(hours<=0)return;const urban=calc(),buildings=uniqueBuildings(),globalAttr=attractiveness(urban);
   const homes=buildings.filter(b=>isHome(b)&&operational(b.anchor));
+  // Only positive net arrivals get the early settlement bonus.
+  const welcome=1+([0,1.65,.65,.25][S.cityLevel]||0)*Math.min(urban.powerRatio,urban.waterRatio)*clamp(1-S.unemployment/35,0,1);
   for(const b of homes){
     const cap=buildingDef(b).cap[b.level]||0,occ=b.occ||0,vacancy=Math.max(0,cap-occ);
     const localAttr=clamp(globalAttr+(b.localSatisfaction-S.happiness)*1.15,0,100);
     const pull=Math.max(0,localAttr-45),push=Math.max(0,55-localAttr);
     let flow=(vacancy*pull/950 - occ*push/1150)*hours;
     if(occ<.5&&vacancy>0&&localAttr>52)flow=Math.max(flow,Math.min(vacancy*.025,1.1)*hours);
-    b.occ=clamp(occ+flow,0,cap);
+    b.occ=clamp(occ+(flow>0?flow*welcome:flow),0,cap);
   }
   if(S.diseaseDays>0)S.diseaseDays=Math.max(0,S.diseaseDays-hours);if(S.crimeDays>0)S.crimeDays=Math.max(0,S.crimeDays-hours);
   calc();const debtPayment=S.debug?0:Math.min(S.loan?.remaining||0,loanHourly()*hours);
   changeMoney(S.operatingBalance*hours-debtPayment);
   if(S.loan&&!S.debug){S.loan.remaining=Math.max(0,S.loan.remaining-debtPayment);if(S.loan.remaining<.001){S.loan=null;addEvent('Préstamo devuelto por completo.','good');}}
+  // Rebuild after settlement only on incidents, feedback loops and deadlines.
+  const flooded=isFlooding(),alerts=S.alerts;
+  const recalc=buildings.some(b=>b.fire||b.type==='wind'||b.type==='research')||
+    ['theater','school','clinic','police','fire'].some(type=>{
+     const remaining=graceRemaining(type);return remaining>0&&remaining<=hours;
+    });
   S.researchPoints=0;S.day+=hours;advanceWeather();
   const diseaseRisk=(penaltyActive("clinic")?(.00035+Math.max(0,45-S.health)/45*.0045+Math.max(0,100-S.health)*.00008+S.pollution*.000015):0)*hours;
   if(Math.random()<diseaseRisk&&S.diseaseDays<=0&&S.pop>25){S.diseaseDays=14;let deaths=0;for(const b of uniqueBuildings())if(isHome(b)&&b.occ>0&&operational(b.anchor)){const severity=.006+(1-(b.localServices?.health??S.health)/100)*.045+Math.random()*.01;const lost=b.occ*severity;b.occ=Math.max(0,b.occ-lost);deaths+=lost;}S.alerts++;addEvent(`Brote epidémico: ${Math.max(1,Math.round(deaths))} habitantes mueren o abandonan la ciudad. La cobertura sanitaria influye en la gravedad.`,"bad");}
@@ -2062,8 +2139,84 @@ function advance(hours){
   if(runningSpeed>0&&fireActive)spreadFires(hours);
   if(runningSpeed>0&&fireActive)for(const b of uniqueBuildings())if(b.fire){b.fire-=hours;if(b.fire<=0){b.fire=0;const protection=fireProtection(b);if(isHome(b)&&b.occ>0){const lost=b.occ*(.025+(1-protection)*.17);b.occ=Math.max(0,b.occ-lost);if(lost>=.5)addEvent(`El incendio residencial deja ${Math.round(lost)} víctimas o desplazados.`,"bad");}{if(b.level>1){b.level--;b.shadowParts=null;fitOccupancy();b.born=performance.now();buildFx.set(b,{kind:'downgrade',at:b.born});keepFxRunning(2000);soundFx('demolish');addEvent(`${DEF[b.type].name} queda gravemente dañado y baja un nivel.`,"bad");}else {clearBuilding(b);if(S.moving===b)cancelAction();if(S.selected!=null&&S.grid[S.selected]===b)closePopup();addEvent(`${DEF[b.type].name} ha quedado destruido por el incendio.`,"bad");}}}}
   if(penaltyActive("school")&&S.pop>180&&S.education<85&&Math.random()<.0028*hours){const loss=S.debug?0:Math.min(Math.max(0,S.money),120+S.pop*.28*(1+(85-S.education)/40));changeMoney(-loss);addEvent(`Cobertura educativa insuficiente: falta personal cualificado y se pierden ${euro(loss)} de actividad.`,"bad");}
-  calc();checkMigrationLog();checkLevelUp();checkMilestones();
+  if(recalc||alerts!==S.alerts||flooded!==isFlooding())calc();
+  else if(!S.loan){S.debtService=0;S.balance=S.operatingBalance;}
+  checkMigrationLog();
+  const priorLevel=S.cityLevel;
+  checkLevelUp();
+  if(S.cityLevel!==priorLevel)calc();
+  checkMilestones();
+  earnPostcards();
 }
+const POSTCARDS=[
+ {id:'keys',title:'Las primeras llaves',level:1,reward:450,goals:()=>[['Vecinos',S.pop,18],['Empleos cubiertos',S.employed,10]]},
+ {id:'market',title:'Sábado de mercado',level:1,reward:800,goals:()=>[['Vecinos',S.pop,50],['Superávit en €/h',perClockHour(S.balance),50]]},
+ {id:'freight',title:'Hecho en casa',level:2,reward:1400,goals:()=>[['Mercancías entregadas',S.goodsDelivered,15],['Empleos cubiertos',S.employed,65]]},
+ {id:'school',title:'Camino del cole',level:2,reward:2100,goals:()=>[['Vecinos',S.pop,180],['Educación (%)',S.education,85]]},
+ {id:'science',title:'Ciudad de ideas',level:4,reward:5000,goals:()=>[['Capacidad científica',S.researchCap,1],['Satisfacción (%)',S.happiness,70]]},
+ {id:'boulevard',title:'Avenida sin atascos',level:5,reward:10500,goals:()=>[['Vecinos',S.pop,3500],['Congestión media (%)',S.avgTraffic,30,true]]},
+ {id:'garden',title:'Un cielo limpio',level:6,reward:24000,goals:()=>[['Vecinos',S.pop,9500],['Contaminación (%)',S.pollution,20,true]]},
+ {id:'skyline',title:'Luces de la capital',level:8,reward:80000,goals:()=>[['Vecinos',S.pop,32400],['Satisfacción (%)',S.happiness,87],['Superávit en €/h',perClockHour(S.balance),3500]]}
+];
+const goalMet=([,v,target,lower])=>lower?v<=target:v>=target;
+function earnPostcards(){
+ if(S.debug||S.gameOver||S.money<0||S.postcards.length===POSTCARDS.length)return;
+ const won=POSTCARDS.filter(c=>S.cityLevel>=c.level&&!S.postcards.includes(c.id)&&c.goals().every(goalMet));
+ if(!won.length)return;
+ let payout=0;
+ for(const c of won){
+  S.postcards.push(c.id);changeMoney(c.reward);payout+=c.reward;
+  addEvent(`Postal conseguida · ${c.title} · +${euro(c.reward)}`,'good','routine');
+ }
+ showNotice(`✉ ${won.length===1?won[0].title:won.length+' postales'} · +${euro(payout)} · Datos → Álbum`);
+ const button=$('#albumShortcut');
+ button.classList.add('newPrint');
+ if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  button.animate?.([{transform:'scale(1)'},{transform:'scale(1.13) rotate(-4deg)'},{transform:'scale(1)'}],{duration:480});
+ soundFx('upgrade');
+}
+// Small, self-contained prints. Only fixed art and numeric geometry enter the SVG.
+function postcardArt(id){
+ const i=POSTCARDS.findIndex(c=>c.id===id);
+ const sky=['#ffbb7d','#64bfc0','#da8269','#91c7da','#656499','#f8ac76','#80c6bf','#243755'][i];
+ const ink='#153847',paper='#ffebbc',red='#df6446',leaf='#178477';
+ const rect=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+ const path=(d,fill)=>`<path d="${d}" fill="${fill}"/>`;
+ const disc=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+ const tree=(x,y)=>rect(x-1,y,2,14,ink)+disc(x,y,8,leaf)+disc(x-3,y-3,5,'#81b45b');
+ const block=(x,h,c)=>rect(x,72-h,20,h,c)+rect(x+15,72-h,5,h,ink)+Array.from({length:Math.floor(h/10)},(_,j)=>rect(x+3,75-h+j*10,4,4,paper)+rect(x+9,75-h+j*10,4,4,paper)).join('');
+ const house=(x,y)=>rect(x,y,30,23,paper)+path(`M${x-4} ${y}l19 -15 19 15Z`,red)+rect(x+5,y+7,7,9,leaf)+rect(x+17,y+7,8,16,ink);
+ const scenes={
+  keys:()=>house(46,45)+house(89,49)+tree(81,55)+tree(132,58),
+  market:()=>rect(54,44,74,28,paper)+rect(61,48,60,15,ink)+Array.from({length:10},(_,k)=>rect(51+k*8,34,8,13,k%2?red:paper)+disc(55+k*8,47,4,k%2?red:paper)+disc(55+k*8,62,4,k%3?leaf:red)).join(''),
+  freight:()=>rect(113,20,10,52,red)+rect(113,27,10,6,paper)+path('M42 72V48l23-14v14l23-14v14l23-14v38Z',ink)+rect(49,52,52,6,paper)+rect(86,60,31,13,red)+rect(117,64,11,9,paper)+disc(94,74,4,ink)+disc(121,74,4,ink),
+  school:()=>rect(41,42,99,30,red)+rect(47,48,87,10,paper)+rect(78,35,26,37,paper)+path('M72 36l19-16 19 16Z',ink)+disc(91,44,6,leaf)+rect(85,57,12,15,ink)+tree(53,60)+tree(129,58),
+  science:()=>disc(90,58,27,paper)+path('M78 47l31-31 7 7-31 31Z',ink)+rect(58,54,64,18,leaf)+rect(63,58,54,4,paper)+rect(84,62,12,10,ink)+tree(132,58),
+  boulevard:()=>block(35,52,leaf)+block(62,34,red)+block(116,44,leaf)+rect(54,56,68,17,red)+rect(57,59,61,8,paper)+disc(66,73,4,ink)+disc(110,73,4,ink),
+  garden:()=>[50,86,123].map((x,k)=>`<g transform="translate(${x} ${k===1?27:40})">${rect(-1,0,3,44,paper)}${[0,120,240].map(a=>`<path transform="rotate(${a})" d="M0 0L-3 -8 0 -21 2 -7Z" fill="${paper}"/>`).join('')}</g>`).join('')+tree(67,63)+tree(114,59),
+  skyline:()=>[31,46,26,60,37,48,31].map((h,k)=>block(18+k*21,h,k%2?leaf:'#43658a')).join('')+rect(90,4,2,10,paper)
+ };
+ return `<svg viewBox="0 0 180 90" aria-hidden="true">${rect(0,0,180,90,sky)}${disc(145,23,15,paper)}${path('M0 56L35 25 80 61 125 43 180 60V90H0Z','#487e81')}${rect(0,67,180,23,ink)}${scenes[id]()}${tree(12,56)}${tree(167,57)}${path('M0 81H62L34 85H0ZM106 78H173L145 81H92Z',leaf)}<path d="M19 18l5 3 6-4m3-5 4 2 4-3" stroke="${ink}" fill="none"/></svg>`;
+}
+function growthAdvice(){
+ const n=LEVELS[S.cityLevel];
+ if(S.debug)return 'Modo de pruebas activo. Los encargos están en pausa.';
+ if(S.powerUse>S.powerCap)return S.cityLevel===1?'Se supera la conexión inicial. Guarda los edificios que sobren hasta llegar a la Aldea.':`Faltan ${power(S.powerUse-S.powerCap)}. Amplía la generación eléctrica.`;
+ if(!S.waterCap||S.waterUse>S.waterCap)return S.waterCap?`Faltan ${fmt(S.waterUse-S.waterCap)} de agua. Mejora el suministro.`:'Conecta un depósito de agua a la carretera.';
+ if(!S.housingCapacity)return 'Construye viviendas junto a una calle para recibir vecinos.';
+ if(S.unemployed>0&&S.jobs>S.employed)return 'Hay paro y vacantes. Une las calles de viviendas y empresas.';
+ if(S.unemployment>=10||(S.cityLevel===1&&S.jobs<Math.min(S.housingCapacity,n.pop)*.7))return 'Abre un comercio conectado para dar trabajo a los vecinos.';
+ if(n&&S.housingCapacity<n.pop)return `Faltan ${Math.ceil(n.pop-S.housingCapacity)} plazas para ${n.name}. ${S.cityLevel===1?'Añade viviendas.':'Mejora viviendas o amplía el barrio.'}`;
+ if(n&&S.happiness<n.happiness){
+  if(S.tax>10)return 'Baja los impuestos en el Ayuntamiento para mejorar la satisfacción.';
+  const weakest=[['education','educación'],['health','sanidad'],['security','seguridad'],['fire','bomberos'],['entertainment','ocio']].filter(([k])=>metricAvailable(k)).map(([k,label])=>[label,k==='fire'?S.fireSafety:S[k]]).sort((a,b)=>a[1]-b[1])[0];
+  return weakest&&weakest[1]<70?`Refuerza ${weakest[0]} en las zonas con menos cobertura. Mira el mapa de capas.`:'Sitúa parques junto a las viviendas y aleja las industrias.';
+ }
+ if(!runningSpeed)return 'Activa ▶ para recibir vecinos y completar encargos.';
+ if(S.balance<0)return 'Revisa los gastos y los negocios sin personal en la capa de economía.';
+ return n?'Hay espacio para crecer. Vigila los suministros a medida que lleguen vecinos.':'Ya eres Gran ciudad. Completa tu álbum de postales.';
+}
+
 function checkMigrationLog(){
   const milestone=[100,250,500,1000,2500,5000,10000,25000].filter(n=>S.pop>=n).at(-1)||0;if(milestone>(S.populationMilestone||0)){S.populationMilestone=milestone;if(!MILESTONES.some(m=>m.pop===milestone))addEvent(`Hito de población · La ciudad supera los ${milestone.toLocaleString('es-ES')} habitantes.`,'good');}
   if(S.day-S.lastMigrationLogHour<24)return;
@@ -2099,7 +2252,7 @@ function celebrationOpen(){return typeof document!=='undefined'&&!!(document.get
 function checkMilestones(){
  if(S.gameOver||S.debug||celebrationOpen())return;
  S.milestones??=[];
- const m=MILESTONES.find(m=>!S.milestones.includes(m.key)&&(m.hours?S.day-CITY_START_HOUR>=m.hours:S.pop>=m.pop));if(!m)return;
+ const m=MILESTONES.find(m=>!S.milestones.includes(m.key)&&(m.hours?visualHour()-CITY_START_HOUR>=m.hours:S.pop>=m.pop));if(!m)return;
  S.milestones.push(m.key);const reward=milestoneReward(m);changeMoney(reward);
  addEvent(`Hito · ${m.text} Recompensa: ${euro(reward)}.`,'good');
  celebrateMilestone(m,reward);
@@ -2462,6 +2615,7 @@ function buildingStats(b){
   if(isIndustry(b))a.push(['Mercancías',`${(b.goodsOutput||0).toFixed(1)} / ${fmt(d.goods[l])}`],['Actividad industrial',`${Math.round((b.industryEfficiency||0)*100)}%`]);
   if(goodsDemand(b.type,l))a.push(['Mercancías recibidas',`${(b.goodsReceived||0).toFixed(1)} / ${goodsDemand(b.type,l).toFixed(1)}`],['Rendimiento por mercancías',`${Math.round(goodsFactor(b)*100)}%`]);
   if(d.jobs)a.push(["Trabajadores",`${Math.round(b.workers||0)} / ${fmt(d.jobs[l])}`]);
+  if(d.income&&isIndustry(b))a.push(['Precio medio de venta',fmt((b.salesFactor??1)*100)+'%'],['Beneficio neto',hourly(b.netIncome||0)]);
   if(d.income&&!isIndustry(b)){
  a.push(['Beneficio neto',hourly(operational(b.anchor)?(b.currentIncome||0)-(d.upkeep?.[l]||0):0)],['Ingreso potencial',hourly(d.income[l])],['Ingreso bruto actual',hourly(b.currentIncome||0)]);
 }
@@ -4339,8 +4493,12 @@ if(!gl.getProgramParameter(batchProgram,gl.LINK_STATUS))throw new Error(gl.getPr
 const batchBuffer=gl.createBuffer(),dynamicBatchBuffer=gl.createBuffer(),waterBatchBuffer=gl.createBuffer(),batchLocations=['aPos','aNormal','aColor','aEmit','aSurface'].map(k=>gl.getAttribLocation(batchProgram,k));
 const batchUniforms=Object.fromEntries(['uSnow','uSeasonW','uEye','uVP','uSunDir','uSunColor','uDaylight','uSmog'].map(k=>[k,gl.getUniformLocation(batchProgram,k)]));
 let batchCount=0,waterBatchCount=0;
-function vertexDataForParts(parts){
- const data=new Float32Array(parts.reduce((n,p)=>n+geometryFor(p.mesh).indices.length,0)*12);let offset=0;
+let dynamicVertices=new Float32Array();
+function vertexDataForParts(parts,reuse=false){
+ const required=parts.reduce((n,p)=>n+geometryFor(p.mesh).indices.length,0)*12;
+ // The dynamic buffer is uploaded synchronously. Static meshes retain their data.
+ if(reuse&&required>dynamicVertices.length)dynamicVertices=new Float32Array(Math.ceil(required*1.25));
+ const data=reuse?dynamicVertices:new Float32Array(required);let offset=0;
  for(const p of parts){const c=Math.cos(p.ry),sn=Math.sin(p.ry),cz=Math.cos(p.rz||0),sz=Math.sin(p.rz||0),rgb=vividColor(p.col,p.saturation??1.2),geometry=geometryFor(p.mesh),meshPos=geometry.pos,meshNorm=geometry.norm,surface=surfaceFor(p.col);
   for(const ix of geometry.indices){const j=ix*3,xx=meshPos[j]*p.sx,yy=meshPos[j+1]*p.sy,x=xx*cz-yy*sz,y=xx*sz+yy*cz,z=meshPos[j+2]*p.sz,nx=meshNorm[j]*cz-meshNorm[j+1]*sz,ny=meshNorm[j]*sz+meshNorm[j+1]*cz,nz=meshNorm[j+2];
    // Transparent liquids have a surface, not overlapping internal cell walls.
@@ -4477,6 +4635,7 @@ function modelMaterial(mat){
  const emitLinear=peak>0?(explicit!=null?factor:proportional?base:factor.map(v=>v/peak)):base;
  let role=0,surface=0;
  if(name==='window')role=1;
+ else if(name==='Townhall_Civic_Blue')role=9;
  else if(name.startsWith('NightLight_'))role=2;
  else if(name==='Signal_Red')role=3;else if(name==='Signal_Green')role=4;
  else if(name==='Flash_Red')role=7;else if(name==='Flash_Blue')role=8;
@@ -4610,13 +4769,21 @@ function modelPaletteBuffer(group,pal){
 }
 const modelVS=`precision highp float;
 attribute vec4 aP;attribute vec4 aN;attribute vec4 aC;attribute vec4 aE;attribute vec4 iT;attribute vec4 iS;attribute vec4 iH;attribute vec4 iL;
-uniform mat4 uVP;uniform mat4 uNode;uniform float uNight;uniform float uLightMul;uniform float uSpin;
+uniform mat4 uVP;uniform mat4 uNode;uniform float uNight;uniform float uLightMul;uniform float uSpin;uniform vec4 uFlags;
 uniform vec3 uWin0;uniform vec3 uWin1;uniform vec3 uWin2;uniform vec3 uWinR0;uniform vec3 uWinR1;uniform vec3 uWinOff;
 varying vec3 vNormal;varying vec3 vWorld;varying vec3 vColorIn;varying float vEmitIn;varying vec2 vSurface;varying vec4 vPane;varying float vNightF;varying float vVegSeed;
 float hash(float x){return fract(sin(x)*43758.5453);}
 void main(){
  // Wheels: spin each instance by its own angle (iL.w) around the axle (local X) before placing the part.
  vec3 sp=aP.xyz,sn=aN.xyz;
+ // The two civic banners pivot on their own poles in all eight town hall meshes.
+ if(aP.w==9.0){
+  vec2 cs=sp.x<0.0?uFlags.xy:uFlags.zw;
+  mat2 turn=mat2(cs.x,-cs.y,cs.y,cs.x);
+  vec2 pole=vec2(sign(sp.x)*.53,.62);
+  sp.xz=pole+turn*(sp.xz-pole);
+  sn.xz=turn*sn.xz;
+ }
  if(uSpin>.5){float wc=cos(iL.w),ws=sin(iL.w);sp=vec3(sp.x,sp.y*wc-sp.z*ws,sp.y*ws+sp.z*wc);sn=vec3(sn.x,sn.y*wc-sn.z*ws,sn.y*ws+sn.z*wc);}
  vec4 lp=uNode*vec4(sp,1.0);vec3 ln=mat3(uNode)*sn;
  lp.xyz*=iS.xyz;
@@ -4674,7 +4841,7 @@ const modelFS=batchFS.replace('varying vec3 vColor;','varying vec3 vColorIn;vary
  .replace('void main(){','void main(){'+modelPaneFS).replace('vec3 n=normalize(vNormal);','vec3 n=normalize(vNormal);if(!gl_FrontFacing)n=-n;');
 const modelProgram=MODELS_ENABLED?makeProgram(modelVS,modelFS):null;
 const modelAttr=modelProgram?Object.fromEntries(['aP','aN','aC','aE','iT','iS','iH','iL'].map(k=>[k,gl.getAttribLocation(modelProgram,k)])):{};
-const modelUniform=modelProgram?Object.fromEntries(['uSnow','uSeasonW','uTime','uVP','uNode','uNight','uLightMul','uSpin','uWin0','uWin1','uWin2','uWinR0','uWinR1','uWinOff','uEye','uSunDir','uSunColor','uDaylight','uSmog'].map(k=>[k,gl.getUniformLocation(modelProgram,k)])):{};
+const modelUniform=modelProgram?Object.fromEntries(['uSnow','uSeasonW','uTime','uVP','uNode','uNight','uLightMul','uSpin','uFlags','uWin0','uWin1','uWin2','uWinR0','uWinR1','uWinOff','uEye','uSunDir','uSunColor','uDaylight','uSmog'].map(k=>[k,gl.getUniformLocation(modelProgram,k)])):{};
 const modelInstanceBuffer=MODELS_ENABLED?gl.createBuffer():null,IDENTITY4=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 let modelFrame={draws:[],water:[],animated:[],signals:[],data:new Float32Array(0),stats:{instances:0,draws:0,triangles:0}};
 const modelHeatCache=new WeakMap();
@@ -4784,8 +4951,12 @@ function bindModelGroup(group,colorBuffer,first,instanceBuffer=modelInstanceBuff
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,group.ibo);
 }
 function unbindModelAttributes(){for(const loc of Object.values(modelAttr)){if(loc<0)continue;instancing.vertexAttribDivisorANGLE(loc,0);gl.disableVertexAttribArray(loc);}restoreCubeBindings();}
+const quietMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function useModelProgram(sun,instanceBuffer=modelInstanceBuffer,instanceData=modelFrame.data){
  gl.useProgram(modelProgram);const u=modelUniform,night=clamp(1-sun.daylight,0,1);
+ const breeze=quietMotion?.matches?0:isStorming()?.54:.27;
+ const left=breeze*Math.sin(industryClock*2.7),right=breeze*Math.sin(industryClock*2.7-.85);
+ gl.uniform4f(u.uFlags,Math.cos(left),Math.sin(left),Math.cos(right),Math.sin(right));
  gl.uniformMatrix4fv(u.uVP,false,new Float32Array(vp));gl.uniformMatrix4fv(u.uNode,false,IDENTITY4);gl.uniform3fv(u.uEye,new Float32Array(camEye));
  gl.uniform3fv(u.uSunDir,new Float32Array([sun.x,sun.y,sun.z]));gl.uniform3fv(u.uSunColor,new Float32Array(sun.sunColor));gl.uniform1f(u.uDaylight,sun.daylight);gl.uniform1f(u.uSmog,smogAmount());
  gl.uniform1f(u.uNight,S.dayNight===false?0:night);gl.uniform1f(u.uTime,(visualEffectsTime()*.001)%1000);gl.uniform1f(u.uLightMul,1);gl.uniform1f(u.uSpin,0);gl.uniform4fv(u.uSeasonW,seasonFrame);gl.uniform1f(u.uSnow,snowFrame);
@@ -4903,8 +5074,22 @@ function refreshSceneMaterials(sun){
  parts.forEach((p,i)=>{const rgb=vividColor(p.col,p.saturation??1.2),surface=surfaceFor(p.col),[start,end]=materialRanges[i];for(let v=start;v<end;v++){const at=v*12;materialVertexData[at+6]=rgb[0];materialVertexData[at+7]=rgb[1];materialVertexData[at+8]=rgb[2];materialVertexData[at+9]=p.em;materialVertexData[at+10]=surface[0];materialVertexData[at+11]=surface[1];}});
  materialBatchCount=materialVertexData.length/12;gl.bindBuffer(gl.ARRAY_BUFFER,materialBatchBuffer);gl.bufferData(gl.ARRAY_BUFFER,materialVertexData,gl.DYNAMIC_DRAW);
 }
+// Keep a geometry revision without serialising the entire map every frame.
+let geometrySnapshot=null,geometryRevision=0;
 function sceneryGeometryKey(buildings){
- return S.layer+'|'+S.landUnlocked.join('')+'|'+S.river.join('')+'|'+buildings.map(b=>[b.type,b.anchor,b.level,b.rot,b.w,b.h,b.palette,b.yardTree,b.parkLevels,b.born&&performance.now()-b.born<BORN_MS?1:0].join(':')).join('|');
+ const prev=geometrySnapshot,now=performance.now();
+ const rising=b=>!!b.born&&now-b.born<BORN_MS;
+ if(prev&&prev.layer===S.layer&&prev.seed===S.mapSeed&&prev.items.length===buildings.length&&
+    prev.land.every((v,i)=>v===S.landUnlocked[i]&&prev.river[i]===S.river[i]&&prev.forest?.[i]===S.forest?.[i])&&
+    prev.items.every((a,i)=>{
+     const b=buildings[i];
+     return a.owner===b&&sameFootprint(a,b)&&a.palette===b.palette&&a.tree===b.yardTree&&
+      a.first===b.parkLevels?.[0]&&a.second===b.parkLevels?.[1]&&a.rising===rising(b);
+    }))return geometryRevision;
+ geometrySnapshot={layer:S.layer,seed:S.mapSeed,land:S.landUnlocked.slice(),river:S.river.slice(),forest:S.forest?.slice(),
+  items:buildings.map(b=>({...footprintState(b),owner:b,palette:b.palette,tree:b.yardTree,
+   first:b.parkLevels?.[0],second:b.parkLevels?.[1],rising:rising(b)}))};
+ return ++geometryRevision;
 }
 function renderScenery(sun,buildings=uniqueBuildings()){
  const key=sceneryGeometryKey(buildings);
@@ -5011,7 +5196,7 @@ function drawCivicMotion(buildings,time=industryClock){
 function renderDynamicScenery(sun,buildings){
  captureParts=[];captureScene=false;activeBuildingTransform=null;activeHeatColor=null;
  drawRiverSurface();drawTrafficSignals(buildings);drawCivicMotion(buildings);drawRiverTradeAndWind(buildings);drawIndustryProduction(buildings);drawCars(sun,buildings);drawDemolitions();drawRecyclingMotion(buildings);drawChimneyPulses(sun,buildings);drawSmiles();drawDebugOverlays(buildings);
- const data=vertexDataForParts(captureParts);captureParts=null;
+ const data=vertexDataForParts(captureParts,true);captureParts=null;
  gl.bindBuffer(gl.ARRAY_BUFFER,dynamicBatchBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);drawBatch(dynamicBatchBuffer,data.length/12,sun);
  drawDynamicModels(sun);
 }
@@ -5467,6 +5652,69 @@ function buildingHeatColor(b){
  return gradientColor([[0,'#d76162'],[50,'#d9bc69'],[100,'#67c6a1']],v);
 }
 let analysisDrawer=null,layerButtonsKey='';
+function treasuryForecast(visibleHours=24){
+ const hours=visibleHours*ECON_HOURS_PER_CLOCK_HOUR;
+ const debt=S.loan?Math.min(S.loan.remaining,loanHourly()*hours):0;
+ return S.money+S.operatingBalance*hours-debt;
+}
+function planMarkup(){
+ const next=LEVELS[S.cityLevel],card=POSTCARDS.find(c=>!S.postcards.includes(c.id)&&c.level<=S.cityLevel);
+ const heading=next?`${next.name} · +${euro(next.reward)}`:'Gran ciudad';
+ const goal=card?`<div class="planLine"><b>${card.title}</b><strong>+${euro(card.reward)}</strong></div>${goalBars(card)}`:
+  S.postcards.length===POSTCARDS.length?'Álbum completo':'Al subir de nivel tendrás nuevos encargos.';
+ const forecast=treasuryForecast();
+ return `<small>${next?'PRÓXIMA META':'NIVEL MÁXIMO'}</small><h3>${heading}</h3><p>${growthAdvice()}</p>
+  <div class="planLine"><span>Vecinos / capacidad</span><b>${fmt(S.pop)} / ${fmt(S.housingCapacity)}</b></div>
+  ${!S.debug&&forecast<0?'<p class="planLoss">Riesgo de quiebra en menos de 24 h. Revisa las cuentas.</p>':''}
+  <hr><small>ENCARGO · ${S.postcards.length} DE ${POSTCARDS.length} POSTALES</small>${goal}`;
+}
+function goalBars(card){
+ return card.goals().map(goal=>{
+  const [name,value,target,lower]=goal,done=goalMet(goal);
+  const pct=done?100:Math.min(99,clamp((lower?target/value:value/target)*100));
+  const shown=lower?Math.ceil(value*100)/100:Math.floor(value*100)/100;
+  return `<div class="planLine"><span>${name}</span><b>${done?'✓ ':''}${fmt(shown)} ${lower?'≤':'/'} ${fmt(target)}</b></div><div class="goalTrack"><i style="width:${pct}%"></i></div>`;
+ }).join('');
+}
+function accountsMarkup(){
+ const {commerce,industrialIncome,taxIncome,upkeep}=S.budget;
+ const rows=[['Comercios y oficinas',commerce],['Industria',industrialIncome],['Impuestos',taxIncome],['Mantenimiento',-upkeep],['Cuota del préstamo',-S.debtService],['Saldo por hora',S.balance]];
+ const total=treasuryForecast();
+ return `<small>PRESUPUESTO POR HORA</small>${rows.map(([label,value])=>`<div class="planLine"><span>${label}</span><b class="${value<0?'planLoss':''}">${fmt(perClockHour(value)||0)} €</b></div>`).join('')}
+ <hr><small>TESORERÍA EN 24 H</small><h3 class="${total<0?'planLoss':''}">${S.debug?'∞':euro(total)}</h3>
+ <p>Estimación con la actividad actual y las cuotas pendientes. No incluye obras, premios ni imprevistos.</p>
+ ${S.loan?`<p>Deuda pendiente · ${fmt(S.loan.remaining)} €</p>`:''}
+ ${industrialIncome>0?'<p>La región compra hasta 34 unidades por red a precio completo. El excedente sin cliente local se vende al 65 %.</p>':''}`;
+}
+const prints=new Map();
+function albumMarkup(){
+ return `<small>COLECCIÓN · ${S.postcards.length} / ${POSTCARDS.length}</small><p>${S.debug?'Encargos en pausa durante las pruebas.':'Cumple los objetivos a la vez con el reloj en marcha. Recibirás la postal y el premio una sola vez.'}</p>`+
+ POSTCARDS.map((card,i)=>{
+  const won=S.postcards.includes(card.id),locked=S.cityLevel<card.level;
+  if(!prints.has(card.id))prints.set(card.id,postcardArt(card.id));
+  return `<article class="cityPrint ${won?'stamped':''}"><div>${prints.get(card.id)}<span>${won?'✓ ':''}0${i+1}</span></div>
+   <div class="planLine"><b>${card.title}</b><strong>${won?'Obtenida':'+'+euro(card.reward)}</strong></div>
+   ${won?'':locked?`Disponible en N${card.level} · ${LEVELS[card.level-1].name}`:goalBars(card)}</article>`;
+ }).join('');
+}
+let planPage='Plan';
+function renderPlan(){
+ if(analysisDrawer!=='data'||!S.budget)return;
+ const body=$('#planBody');
+ const html=planPage==='Plan'?planMarkup():planPage==='Cuentas'?accountsMarkup():albumMarkup();
+ if(body._markup!==html){body.innerHTML=html;body._markup=html;}
+}
+function selectPlan(page){
+ planPage=page;
+ if(page==='Álbum')$('#albumShortcut').classList.remove('newPrint');
+ for(const name of ['Plan','Cuentas','Álbum'])$('#tab'+name).setAttribute('aria-pressed',String(page===name));
+ if(analysisDrawer!=='data')toggleAnalysis('data');
+ $('#dataDrawer').scrollTop=0;renderPlan();
+}
+for(const page of ['Plan','Cuentas','Álbum'])$('#tab'+page).addEventListener('click',()=>selectPlan(page));
+$('#budgetShortcut').addEventListener('click',()=>selectPlan('Cuentas'));
+$('#albumShortcut').addEventListener('click',()=>selectPlan('Álbum'));
+
 function toggleAnalysis(which){
  $('#inventoryDrawer').classList.remove('open');
  if(MOBILE)mobileClosePanels(which);
@@ -5478,9 +5726,9 @@ function toggleAnalysis(which){
  $('#dataDrawer').classList.toggle('open',analysisDrawer==='data');$('#layersDrawer').classList.toggle('open',analysisDrawer==='layers');
  shell.classList.toggle('rightOpen',!!analysisDrawer);shell.classList.toggle('layersOpen',analysisDrawer==='layers');
  for(const id of ['data','layers']){$('#'+id+'Tab').classList.toggle('active',analysisDrawer===id);$('#'+id+'Tab').setAttribute('aria-expanded',String(analysisDrawer===id));}
- soundFx('ui');renderCityGuide();
+ soundFx('ui');renderCityGuide();renderPlan();if(MOBILE)syncMobile();
 }
-$('#dataTab').addEventListener('click',()=>toggleAnalysis('data'));$('#layersTab').addEventListener('click',()=>toggleAnalysis('layers'));
+$('#dataTab').addEventListener('click',()=>analysisDrawer==='data'?toggleAnalysis('data'):selectPlan('Plan'));$('#layersTab').addEventListener('click',()=>toggleAnalysis('layers'));
 function setLayer(layer){if(!LAYERS[layer]||!metricAvailable(layer))return;S.layer=layer;sceneryDirty=true;renderLayerUI();}
 $('#layerChoices').addEventListener('click',e=>{const button=e.target.closest('[data-layer]');if(button)setLayer(button.dataset.layer);});
 function renderLayerUI(){
@@ -5524,21 +5772,21 @@ function renderEmergency(){
  }else if(!namingCity&&$('#cityAccess').hidden&&$('#startScreen').hidden){$('.app').inert=false;}
 }
 const TOP_ICONS={visitBtn:['Arrastra a una carretera · pasear','<circle cx="13" cy="4" r="2"/><path d="m8 21 3-7 3 3 1 4M11 14l1-7-4 4H5m7-4 4 5h4"/>'],inspectBtn:['Inspeccionar','<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>'],landBtn:['Urbanizar','<path d="M6 3h10l3 3v15H5V3h1M15 3v5h4M8 11h8M8 15h5m0 4 4-4"/>'],mainMenuBtn:['Pantalla de inicio','<path d="m3 11 9-8 9 8M6 9v12h4v-7h4v7h4V9"/>'],rotateBtn:['Girar edificio · R','<path d="M20 9a8 8 0 1 0 0 7M20 3v6h-6"/>'],dayNightBtn:['Día/noche','<path d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11Z"/>'],musicBtn:['Música','<path d="M9 18V5l12-2v13M9 8l12-2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],soundBtn:['Efectos','<path d="M3 9h4l5-4v14l-5-4H3ZM16 8q5 4 0 8M19 5q8 7 0 14"/>']};
-function refreshTopIcons(){for(const [id,[label,path]] of Object.entries(TOP_ICONS)){const el=$('#'+id),title=id==='soundBtn'?`Sonido: ${soundEnabled?'activado':'desactivado'}`:id==='dayNightBtn'?`Ciclo día/noche: ${S.dayNight!==false?'activado':'desactivado'}`:label;el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;el.title=title;el.setAttribute('aria-label',title);if(id==='soundBtn'||id==='musicBtn'){const on=id==='soundBtn'?soundEnabled:musicEnabled;el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));el.title=(id==='soundBtn'?'Efectos':'Música')+': '+(on?'activados':'desactivados');el.setAttribute('aria-label',el.title);}}document.body.style.setProperty('--header-height',Math.ceil($('.top').getBoundingClientRect().height)+'px');document.body.style.setProperty('--hud-height',Math.ceil($('.hud').getBoundingClientRect().height)+'px');}
+function refreshTopIcons(){for(const [id,[label,path]] of Object.entries(TOP_ICONS)){const el=$('#'+id),title=id==='soundBtn'?`Sonido: ${soundEnabled?'activado':'desactivado'}`:id==='dayNightBtn'?`Ciclo día/noche: ${S.dayNight!==false?'activado':'desactivado'}`:label;if(el._icon!==path||!el.firstElementChild){el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;el._icon=path;}el.title=title;el.setAttribute('aria-label',title);if(id==='soundBtn'||id==='musicBtn'){const on=id==='soundBtn'?soundEnabled:musicEnabled;el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));el.title=(id==='soundBtn'?'Efectos':'Música')+': '+(on?'activados':'desactivados');el.setAttribute('aria-label',el.title);}}document.body.style.setProperty('--header-height',Math.ceil($('.top').getBoundingClientRect().height)+'px');document.body.style.setProperty('--hud-height',Math.ceil($('.hud').getBoundingClientRect().height)+'px');}
 TOP_ICONS.citySave=['Guardar partida','<path d="M4 3h13l3 3v15H4ZM8 3v6h8V3M8 21v-8h8v8"/>'];
 TOP_ICONS.cityLogout=['Cerrar sesión','<path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/>'];
 function renderUI(recalculate=true){
  updateUndo();
  $('#inventoryBtn').classList.toggle('active',S.tool==='inventory'||S.moving?.fromInventory!=null);$('#inventoryBtn').setAttribute('aria-expanded',String($('#inventoryDrawer').classList.contains('open')));
  const weatherBadge=$('#weatherBadge');weatherBadge.hidden=!isRaining()&&!isFlooding();weatherBadge.textContent=isSnowing()?'Nieve · las calles se mantienen despejadas':isStorming()&&!isFlooding()?'Tormenta eléctrica · rayos y lluvia intensa':isFlooding()?'Inundación · '+fmt(Math.ceil(clockHours(Math.max(0,S.weather.floodUntil-S.day))))+' h restantes · Protección ciudadana en acción':'Lluvia · precaución junto al río';
-  if(recalculate)calc();renderResearchAndLoan();renderEmergency();renderCityGuide();$('#cityTitle').textContent=S.cityName||'Mi ciudad';$('#dayNightBtn').textContent=S.dayNight===false?'☀ Día fijo':'☀ Día/noche';$('#dayNightBtn').setAttribute('aria-pressed',String(S.dayNight!==false));$('#dayNightBtn').classList.toggle('active',S.dayNight!==false);$('#rotateBtn').hidden=!['coal','hospital','nuclear','solar','transit','wastewater','heavy_industry','light_industrial_complex','port'].includes(S.moving?.type||S.tool);$('#cityProgressFill').style.width=(S.cityLevel>=LEVELS.length?100:clamp(S.pop/LEVELS[S.cityLevel].pop*100))+'%';
+  if(recalculate)calc();renderResearchAndLoan();renderEmergency();renderCityGuide();$('#cityTitle').textContent=S.cityName||'Mi ciudad';$('#dayNightBtn').setAttribute('aria-pressed',String(S.dayNight!==false));$('#dayNightBtn').classList.toggle('active',S.dayNight!==false);$('#rotateBtn').hidden=!['coal','hospital','nuclear','solar','transit','wastewater','heavy_industry','light_industrial_complex','port'].includes(S.moving?.type||S.tool);$('#cityProgressFill').style.width=(S.cityLevel>=LEVELS.length?100:clamp(S.pop/LEVELS[S.cityLevel].pop*100))+'%';
   const totalHours=Math.floor(visualHour()),dayNo=Math.floor(totalHours/24)+1,clock=((visualHour()%24)+24)%24,hour=Math.floor(clock),minute=Math.floor((clock-hour)*60),sunInfo=currentSun();
   $("#dateText").textContent=clockText();
   $('#debugBtn').textContent=S.debug?'Debug: ON':'Debug: OFF';
   $('#debugBtn').classList.toggle('debugOn',S.debug);$('#debugBtn').setAttribute('aria-pressed',String(S.debug));
   document.body.classList.toggle('debugMode',S.debug);
   $("#money").textContent=S.debug?'∞ €':euro(S.money);
-  $("#balance").textContent=(S.balance>=0?"+":"")+euro(perClockHour(S.balance))+"/hora";
+  $("#balance").textContent=(S.balance>=0?"+":"")+fmt(perClockHour(S.balance))+" €/h";
   $("#balance").className="value "+(S.balance>=0?"good":"bad");
   $("#population").textContent=Math.round(S.pop).toLocaleString("es-ES");
   {const vac=Math.max(0,Math.round(S.jobs-S.employed));$('#employment').textContent=`${S.unemployment.toLocaleString('es-ES',{maximumFractionDigits:1})}% paro`+(vac>0?` · ${fmt(vac)} vacantes`:'');$('#employment').classList.toggle('bad',vac>0&&S.unemployment<1);}
@@ -5547,7 +5795,10 @@ function renderUI(recalculate=true){
   $('#employment').title=`${fmt(S.employed)} ocupados · ${fmt(S.unemployed)} parados · ${fmt(S.jobs-S.employed)} puestos libres`;
  $('#workforceDetail').textContent=`Población activa (70%): ${fmt(S.workforce)} · ocupados: ${fmt(S.employed)} · parados: ${fmt(S.unemployed)} · vacantes: ${fmt(S.jobs-S.employed)}`;
   $('#populationDetail').title='Población no activa: menores, jubilados y otras personas que no buscan empleo.';
-  $('#cityLevel').innerHTML=`Nivel ${S.cityLevel} · <span id="cityLevelName" data-level="${S.cityLevel}">${LEVELS[S.cityLevel-1].name}</span>`;
+  if($('#cityLevel')._level!==S.cityLevel){$('#cityLevel')._level=S.cityLevel;$('#cityLevel').innerHTML=`Nivel ${S.cityLevel} · <span id="cityLevelName" data-level="${S.cityLevel}">${LEVELS[S.cityLevel-1].name}</span>`;}
+  renderPlan();
+  $('#albumShortcut').textContent='✉ Álbum '+S.postcards.length+'/'+POSTCARDS.length;
+  $('#albumShortcut').setAttribute('aria-label','Álbum de postales y encargos · '+S.postcards.length+' de '+POSTCARDS.length);
   const nextCity=LEVELS[S.cityLevel];
   $('#populationGoal').textContent=nextCity?`${Math.round(S.pop)} / ${nextCity.pop} habitantes`:'Población completa';
   $('#happinessGoal').textContent=nextCity?`${Math.floor(S.happiness)} / ${nextCity.happiness}% satisfacción`:'Satisfacción completa';
@@ -5587,7 +5838,8 @@ $$(".speed").forEach(b=>b.addEventListener("click",()=>{
 }));
 $("#soundBtn").addEventListener("click",()=>{soundEnabled=!soundEnabled;if(masterGain)masterGain.gain.value=soundEnabled?.62:0;if(!soundEnabled){for(const src of audioSources){try{src.stop()}catch{}}silenceAmbience();}lastAmbienceTick=0;$("#soundBtn").textContent=`🔊 Sonido: ${soundEnabled?"ON":"OFF"}`;refreshTopIcons();if(soundEnabled){ensureAudio();soundFx("test")}});
 $("#resetBtn").addEventListener("click",async()=>{
-  if(!cloudReady)return;
+  if(!cloudReady||(!S.gameOver&&!window.confirm('¿Fundar otra ciudad? Se sustituirán la ciudad guardada y su álbum en este navegador.')))return;
+  $('#albumShortcut').classList.remove('newPrint');
   guideStep=0;cars=[];serviceCars=[];serviceRoadKey="";trafficRoutes=[];S=newState();await nameNewCity();simulationClock=0;markActivity();S.previewRot=randomRotation("residential");runningSpeed=0;$$(".speed").forEach(x=>x.classList.toggle("active",Number(x.dataset.speed)===0));
   $("#eventLog").innerHTML="";closePopup();addEvent(`Nueva ciudad: terreno vacío y conexión regional de ${power(STARTER_POWER_CAP)}. Empieza trazando carreteras y creando tus primeras infraestructuras.`,"good");
   renderAll();
@@ -5653,39 +5905,56 @@ wakeRender();
 /* Player-owned cloud persistence. Gameplay state contains no identity or credentials. */
 let cloudUser=null,cloudVersion=0,cloudReady=false,cloudLast='',cloudPending=null,cloudBlocked=false;
 const access=$('#cityAccess'),loginForm=$('#cityLoginForm'),accessError=$('#cityAccessError');
-function cloudStatus(text){$('#citySaveStatus').textContent=text;$('#citySave').title='Guardar partida · '+text;}
+function cloudStatus(text){if(demoTemporary)text='Sin guardar · solo en esta pestaña';$('#citySaveStatus').textContent=text;$('#citySave').title='Guardar partida · '+text;$('#citySave').classList.toggle('temporarySave',demoTemporary);}
 function gate(message='',conflict=false){cloudReady=false;runningSpeed=0;simulationClock=0;$('.app').inert=true;access.hidden=false;accessError.textContent=message;$('#cityReload').hidden=!conflict;loginForm.hidden=conflict;}
-const DEMO_KEY='dgcity-demo-city';let demoMem=null;
-function demoRead(){try{const t=localStorage.getItem(DEMO_KEY);if(t)return JSON.parse(t);}catch{}return demoMem||{version:0,state:null};}
-function demoWrite(v){demoMem=v;try{localStorage.setItem(DEMO_KEY,JSON.stringify(v));}catch{}}
+const DEMO_KEY='dgcity-demo-city';let demoMem=null,demoTemporary=false;
+function demoRead(persisted=false){
+ if(!persisted&&demoTemporary&&demoMem)return demoMem;
+ try{const t=localStorage.getItem(DEMO_KEY);if(t)return JSON.parse(t);}catch{}
+ return demoMem||{version:0,state:null};
+}
+function demoWrite(v){
+ const previous=demoRead(true);
+ if(v.version!==(previous.version||0)+1){
+  demoTemporary=false;
+  throw Object.assign(new Error('Otra pestaña ha guardado esta ciudad. Recarga para recuperar la última versión.'),{status:409});
+ }
+ try{localStorage.setItem(DEMO_KEY,JSON.stringify(v));demoTemporary=false;demoMem=v;}
+ catch{
+  if(!demoTemporary)showNotice('Sin almacenamiento local. Esta partida solo se conservará en la pestaña actual.');
+  // Retain the last persisted version so that a later retry can detect another tab's edits.
+  demoTemporary=true;demoMem={...v,version:v.version-1};
+ }
+ return demoMem.version;
+}
 async function cityRequest(path,method='GET',data){
  const user={username:'Invitado'};
  if(path==='session'||path==='login'||path==='register')return {user};
  if(path==='logout')return {ok:true};
  if(path==='city'&&method==='GET')return demoRead();
- if(path==='city'&&method==='PUT'){const cur=demoRead();const next={version:(cur.version||0)+1,state:data.state};demoWrite(next);return {version:next.version};}
+ if(path==='city'&&method==='PUT')return {version:demoWrite({version:data.version+1,state:data.state})};
  throw new Error('No disponible en la demo.');
 }
-function citySnapshot(){syncTownhall();return {populationMilestone:S.populationMilestone||0,milestones:[...(S.milestones||[])],lastMigrationNet:S.lastMigrationNet||0,inventory:S.inventory.map(savedBuilding),weather:{...S.weather},ordinance:S.ordinance,ordinanceEverActivated:S.ordinanceEverActivated,civicRoad:S.civicRoad,municipalVersion:S.municipalVersion,format:4,width:W,height:H,gameOver:!!S.gameOver,cityName:S.cityName||'Mi ciudad',dayNight:S.dayNight!==false,tutorialDone:!!S.tutorialDone,tutorialStep:S.tutorialStep||0,adviceSeen:[...(S.adviceSeen||[])],newsSeen:[...(S.newsSeen||[])],mapSeed:S.mapSeed,money:S.money,day:S.day,clock:S.clock??S.day,tax:S.tax,cityLevel:S.cityLevel,diseaseDays:S.diseaseDays,crimeDays:S.crimeDays,alerts:S.alerts,debug:S.debug,landUnlocked:S.landUnlocked.slice(),river:S.river.slice(),...(S.forest?.some?.(Boolean)?{forest:S.forest.slice()}:{}),researchPoints:0,technologies:[...(S.technologies||[])],loan:S.loan?{...S.loan}:null,unlockAt:{...S.unlockAt},buildings:uniqueBuildings().map(b=>({type:b.type,...(b.type==='residential'?{yardTree:!!b.yardTree}:{}),level:b.level,w:b.w||1,h:b.h||1,...(b.parkLevels?{parkLevels:b.parkLevels.slice()}:{}),baseLevel:b.baseLevel||4,legacyFootprint:!!b.legacyFootprint,anchor:b.anchor,rot:b.rot||0,palette:b.palette||0,occ:b.occ||0,fire:Math.max(0,b.fire||0)}))};}
+function citySnapshot(){syncTownhall();return {postcards:S.postcards.slice(),populationMilestone:S.populationMilestone||0,milestones:[...(S.milestones||[])],lastMigrationNet:S.lastMigrationNet||0,inventory:S.inventory.map(savedBuilding),weather:{...S.weather},ordinance:S.ordinance,ordinanceEverActivated:S.ordinanceEverActivated,civicRoad:S.civicRoad,municipalVersion:S.municipalVersion,format:4,width:W,height:H,gameOver:!!S.gameOver,cityName:S.cityName||'Mi ciudad',dayNight:S.dayNight!==false,tutorialDone:!!S.tutorialDone,tutorialStep:S.tutorialStep||0,adviceSeen:[...(S.adviceSeen||[])],newsSeen:[...(S.newsSeen||[])],mapSeed:S.mapSeed,money:S.money,day:S.day,clock:S.clock??S.day,tax:S.tax,cityLevel:S.cityLevel,diseaseDays:S.diseaseDays,crimeDays:S.crimeDays,alerts:S.alerts,debug:S.debug,landUnlocked:S.landUnlocked.slice(),river:S.river.slice(),...(S.forest?.some?.(Boolean)?{forest:S.forest.slice()}:{}),researchPoints:0,technologies:[...(S.technologies||[])],loan:S.loan?{...S.loan}:null,unlockAt:{...S.unlockAt},buildings:uniqueBuildings().map(b=>({type:b.type,...(b.type==='residential'?{yardTree:!!b.yardTree}:{}),level:b.level,w:b.w||1,h:b.h||1,...(b.parkLevels?{parkLevels:b.parkLevels.slice()}:{}),baseLevel:b.baseLevel||4,legacyFootprint:!!b.legacyFootprint,anchor:b.anchor,rot:b.rot||0,palette:b.palette||0,occ:b.occ||0,fire:Math.max(0,b.fire||0)}))};}
 function restoreCity(state){
  if(walk)endVisit();
  if(![1,2,3,4].includes(state.format)||![30,W].includes(state.width)||![24,H].includes(state.height))throw new Error('Esta partida necesita otra versión del juego.');
  const oldFormat=state.format;
  if(state.width!==W||state.height!==H){const oldW=state.width,remap=i=>Math.floor(i/oldW)*W+i%oldW;state={...state,width:W,height:H,buildings:state.buildings.map(b=>({...b,anchor:remap(b.anchor)}))};for(const key of ['landUnlocked','river']){const cells=Array(W*H).fill(false);state[key].forEach((v,i)=>cells[remap(i)]=v);state[key]=cells;}}
- const next=newState(false);next.inventory=(state.inventory||[]).map(b=>({...b,cells:[]}));next.weather=state.weather?{...state.weather}:{checkedDay:Math.floor(state.day/24),rainUntil:0,floodStart:0,floodUntil:0};next.ordinance=state.ordinance??null;next.ordinanceEverActivated=state.ordinanceEverActivated??!!next.ordinance;next.civicRoad=state.civicRoad??null;next.municipalVersion=state.municipalVersion??0;next.gameOver=!!state.gameOver;for(const k of ['mapSeed','money','day','tax','cityLevel','diseaseDays','crimeDays','alerts','landUnlocked','river','unlockAt'])next[k]=state[k];if(Array.isArray(state.forest)&&state.forest.length===W*H)next.forest=state.forest.slice();next.clock=Number.isFinite(state.clock)?state.clock:state.day;next.debug=DEV_MODE&&!!state.debug;
+ const next=newState(false);next.postcards=Array.isArray(state.postcards)?POSTCARDS.filter(card=>state.postcards.includes(card.id)).map(card=>card.id):[];next.inventory=(state.inventory||[]).map(b=>({...b,cells:[]}));next.weather=state.weather?{...state.weather}:{checkedDay:Math.floor(state.day/24),rainUntil:0,floodStart:0,floodUntil:0};next.ordinance=state.ordinance??null;next.ordinanceEverActivated=state.ordinanceEverActivated??!!next.ordinance;next.civicRoad=state.civicRoad??null;next.municipalVersion=state.municipalVersion??0;next.gameOver=!!state.gameOver;for(const k of ['mapSeed','money','day','tax','cityLevel','diseaseDays','crimeDays','alerts','landUnlocked','river','unlockAt'])next[k]=state[k];if(Array.isArray(state.forest)&&state.forest.length===W*H)next.forest=state.forest.slice();next.clock=Number.isFinite(state.clock)?state.clock:state.day;next.debug=DEV_MODE&&!!state.debug;
  for(const savedSource of state.buildings){const source=savedSource.type==='townhall'?{...savedSource,rot:savedSource.w===1?1:0}:savedSource;const fp=savedFootprint(source,state.format),cells=[];for(let z=0;z<fp.h;z++)for(let x=0;x<fp.w;x++)cells.push(source.anchor+z*W+x);const oldNuclear=source.type==='nuclear'&&((fp.w===2&&fp.h===1)||(fp.w===1&&fp.h===2));const b={...source,palette:source.type==='office'&&oldFormat<4?Math.floor(terrainRand(source.anchor,next.mapSeed,97)*3):source.palette,legacyFootprint:source.legacyFootprint||oldNuclear||(source.type==='wastewater'&&fp.w===1&&fp.h===1)||oldFormat===1||(oldFormat===2&&['university','transit','wastewater'].includes(source.type)),w:fp.w,h:fp.h,cells};for(const c of cells)next.grid[c]=b;}
  next.tutorialStep=state.tutorialStep||0;next.adviceSeen=[...(state.adviceSeen||[])];next.newsSeen=[...(state.newsSeen||[])];
  next.cityName=state.cityName||'Mi ciudad';next.dayNight=state.dayNight!==false;next.tutorialDone=state.tutorialDone??state.buildings.length>0;
  if(state.format===1&&!next.river.some(Boolean)){const river=generateRiver(next.mapSeed);next.river=river.map((v,i)=>v&&!next.grid[i]);}
  next.researchPoints=0;next.technologies=[...new Set([...(state.technologies||[]),...state.buildings.filter(b=>TECHNOLOGIES[b.type]).map(b=>b.type)])];next.loan=state.loan||null;next.lastMigrationNet=state.lastMigrationNet||0;next.milestones=Array.isArray(state.milestones)?state.milestones.filter(k=>MILESTONES.some(m=>m.key===k)):[];next.populationMilestone=state.populationMilestone??([100,250,500,1000,2500,5000,10000,25000].filter(n=>state.buildings.filter(isHome).reduce((a,b)=>a+(b.occ||0),0)>=n).at(-1)||0);
  for(const t of ORDER)if(DEF[t].unlock<=next.cityLevel&&next.unlockAt?.[t]==null)(next.unlockAt??={})[t]=next.day;
- S=next;migrateMunicipality();S.lastMigrationLogHour=S.day;$$('.speed').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===0));cars=[];serviceCars=[];serviceRoadKey='';trafficRoutes=[];simulationClock=0;runningSpeed=0;markActivity();sceneryDirty=true;$('#taxInput').value=S.tax;$('#eventLog').innerHTML='';closePopup();renderAll();S.lastPopLog=S.pop;showNotice('Ciudad recuperada. El tiempo ha permanecido en pausa mientras estabas fuera.');
+ S=next;$('#albumShortcut').classList.remove('newPrint');migrateMunicipality();S.lastMigrationLogHour=S.day;$$('.speed').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===0));cars=[];serviceCars=[];serviceRoadKey='';trafficRoutes=[];simulationClock=0;runningSpeed=0;markActivity();sceneryDirty=true;$('#taxInput').value=S.tax;$('#eventLog').innerHTML='';closePopup();renderAll();S.lastPopLog=S.pop;showNotice('Ciudad recuperada. El tiempo ha permanecido en pausa mientras estabas fuera.');
 }
 async function saveCity(){
  if(cloudPending){await cloudPending;return saveCity();}if(namingCity||!cloudUser||!cloudReady||cloudBlocked)return false;
- const serialized=JSON.stringify(citySnapshot());if(serialized===cloudLast){cloudStatus('Ciudad guardada');return true;}
+ const serialized=JSON.stringify(citySnapshot());if(!demoTemporary&&serialized===cloudLast){cloudStatus('Ciudad guardada');return true;}
  cloudStatus('Guardando…');
- cloudPending=(async()=>{try{const result=await cityRequest('city','PUT',{version:cloudVersion,state:JSON.parse(serialized)});cloudVersion=result.version;cloudLast=serialized;cloudStatus('Guardada · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));return true;}catch(e){cloudStatus('Sin guardar · pulsa Guardar para reintentar');if(e.status===409){cloudBlocked=true;gate(e.message,true);}else if(e.status===401){cloudBlocked=true;gate(e.message);$('#cityUsername').value=cloudUser.username;}else $('#citySaveStatus').title=e.message;return false;}finally{cloudPending=null;}})();
+ cloudPending=(async()=>{try{const result=await cityRequest('city','PUT',{version:cloudVersion,state:JSON.parse(serialized)});cloudVersion=result.version;cloudLast=serialized;cloudStatus('Guardada · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));return true;}catch(e){cloudStatus('Sin guardar · pulsa Guardar para reintentar');showNotice(e.message);if(e.status===409){cloudBlocked=true;gate(e.message,true);}else if(e.status===401){cloudBlocked=true;gate(e.message);$('#cityUsername').value=cloudUser.username;}else $('#citySaveStatus').title=e.message;return false;}finally{cloudPending=null;}})();
  return cloudPending;
 }
 async function openPlayer(user){
@@ -5703,9 +5972,9 @@ $('#citySave').addEventListener('click',saveCity);
 $('#cityLogout').addEventListener('click',async()=>{runningSpeed=0;if(!await saveCity())return;try{await cityRequest('logout','POST',{});cloudUser=null;cloudVersion=0;cloudLast='';cloudReady=false;S=newState();renderAll();gate();loginForm.hidden=false;$('#cityPassword').value='';$('#cityUsername').focus();}catch(e){cloudStatus(e.message);}});
 setInterval(()=>{void saveCity();},10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)void saveCity();});
-window.addEventListener('beforeunload',e=>{if(cloudReady&&JSON.stringify(citySnapshot())!==cloudLast){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(cloudReady&&(demoTemporary||JSON.stringify(citySnapshot())!==cloudLast)){e.preventDefault();e.returnValue='';}});
 $('#startPlay').addEventListener('click',()=>{void startMusic();$('#startScreen').hidden=true;void resumePlayer();});
-$('#mainMenuBtn').addEventListener('click',async()=>{runningSpeed=0;simulationClock=0;await saveCity();$('#startScreen').hidden=false;access.hidden=true;$('.app').inert=true;renderCityGuide();});
+$('#mainMenuBtn').addEventListener('click',async()=>{runningSpeed=0;simulationClock=0;if(!await saveCity())return;$('#startScreen').hidden=false;access.hidden=true;$('.app').inert=true;renderCityGuide();});
 $('#endCity').addEventListener('click',()=>{if(S.debug||S.money>=0)return;S.gameOver=true;runningSpeed=0;renderEmergency();void saveCity();});
 $('#restartCity').addEventListener('click',()=>{$('#resetBtn').click();renderEmergency();});
 refreshTopIcons();
@@ -6381,11 +6650,10 @@ $('#debugPanel').addEventListener('change',e=>{
  file.text().then(text=>{restoreCity(JSON.parse(text));S.debug=true;renderAll();openDebugPanel();showNotice('Partida importada.');}).catch(err=>showNotice('No se pudo importar: '+(err?.message||err)));
 });
 
-})();
-
 // Subtle click for every button of the game interface (sound toggle respected by soundFx).
 document.addEventListener('click',e=>{const el=e.target.closest?.('button,.btn,[role="button"],summary,label.switch,input[type="checkbox"],input[type="radio"]');if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;soundFx('ui');},true);
 document.addEventListener('change',e=>{if(e.target.matches?.('select,input[type="range"]'))soundFx('ui');},true);
+})();
 </script>
 </body>
 </html>
