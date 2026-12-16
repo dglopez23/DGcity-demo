@@ -446,6 +446,151 @@ input:focus,select:focus{outline:2px solid #7be3c088!important;outline-offset:1p
 }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Ciudad Viva", "url": "https://juegos-dglopez.dglopez.chatgpt.site/ciudad-viva/", "description": "Construye y gestiona tu ciudad en 3D gratis: viviendas, carreteras, energía, agua y servicios. Guarda tu partida y continúa con tu cuenta desde otro dispositivo.", "inLanguage": "es", "genre": ["Simulación", "Estrategia", "Construcción de ciudades"], "gamePlatform": "Navegador web con WebGL", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Diego Gálvez López"}}</script>
+<style>
+/* Waterfront */
+#startScreen{padding:0!important;overflow:hidden;background:#85d4d8;backdrop-filter:none;color:#133b49;text-align:left;isolation:isolate;font-family:"Segoe UI",system-ui,sans-serif}
+#startScreen:not([hidden]){display:flex;align-items:stretch}
+.mobile-mode #startScreen:not([hidden])~#mobileOrientation{display:none!important}
+.mobile-mode #mobileOrientation{background:#123b4c}
+.mobile-mode #mobileOrientation strong{color:#ffdc91}
+body.mobile-mode #cityGuide #guideTitle{font-size:12px!important}
+#startScreen #harbour,#startScreen:before{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+#startScreen:before{content:"";z-index:-1;background:linear-gradient(95deg,#fff9e9 4%,#fff9e9fa 28%,#fff9e9df 34%,#fff9e900 52%)}
+#startScreen .bayIntro{align-self:center;max-height:100%;overflow:auto;box-sizing:border-box;padding:32px 1vw 32px 6vw;width:39%;scrollbar-width:none;animation:bayIn .6s ease-out both}
+.bayMark{display:flex;align-items:end;gap:12px;font-weight:850;font-size:clamp(10px,.92vw,16px);text-transform:uppercase;letter-spacing:.18em;color:#14736d}
+#startScreen #startTitle{font:italic 1000 clamp(68px,9.3vw,170px)/1.04 "Segoe UI Black","Arial Black",system-ui,sans-serif;letter-spacing:-.097em;color:#123e50;margin:.08em 0 .24em -.035em;text-shadow:0 .036em 0 #fff,0 .07em 0 #1433461f}
+#startTitle span{color:#f65e39}
+#bayCopy{font-weight:550;line-height:1.45;font-size:clamp(15px,1.43vw,25px);max-width:22em;margin:0 0 1.65em;color:#275260;overflow-wrap:anywhere}
+#startScreen button{width:100%;display:flex;align-items:center;text-align:left;cursor:pointer;gap:14px;min-height:clamp(60px,5.25vw,90px);padding:10px 6%;border-radius:19px;border:0;font:800 clamp(17px,1.52vw,28px)/1.15 "Segoe UI",system-ui,sans-serif;transition:transform .19s;letter-spacing:-.02em}
+#startScreen button:hover{transform:translateY(-3px)}#startScreen button:active{transform:translateY(3px)}
+#startPlay{color:white;background:#067c72;box-shadow:0 5px #06545a,0 12px 24px #0e625c26;justify-content:space-between}
+#startPlay span:last-child{font-size:1.55em}
+#exploreRibera{margin-top:16px;color:#143d50;background:#fffef8;box-shadow:0 4px #abcac2,0 10px 16px #2b44481a}
+#exploreRibera b{margin-left:auto;color:#10766b}#exploreRibera small{display:block;font-size:.66em;font-weight:650;color:#537174;margin-top:4px;letter-spacing:0}
+.bayFine,#startScreen .start-controls{font-size:clamp(12px,.94vw,16px)!important;font-weight:550;line-height:1.45;margin:18px 0 0!important;color:#476468!important;padding:0;background:none}
+#startScreen .start-controls{border-top:1px solid #21445232;border-radius:0;padding-top:12px}
+#cityNameScreen{background:linear-gradient(145deg,#136074d9,#072b3ed6);backdrop-filter:blur(7px)}
+#cityNameScreen #cityNameForm{border:0!important;border-top:8px solid #f7754e!important;background:#fff9e9!important;border-radius:24px;padding:32px;color:#143e50;box-shadow:0 18px 80px #06192f54}
+#cityNameForm #cityNameTitle,#cityNameScreen #cityNameForm label,#cityNameForm .new-city-budget{color:#143e50!important}
+#cityNameForm #newCityName{border:2px solid #99c9bc;background:white;color:#163b49;font-size:20px;padding:14px;border-radius:12px}
+#cityNameScreen #cityNameForm button{background:#08786f!important;box-shadow:0 4px #07514d!important;color:white!important}
+@keyframes bayIn{from{opacity:0;transform:translateY(12px)}}
+@keyframes bayDrift{to{transform:translateX(48px)}}
+@keyframes bayLift{to{transform:translate(24px,32px)}}
+@keyframes bayRail{from{transform:translateX(-375px)}to{transform:translateX(820px)}}
+.bayCloud{animation:bayDrift 15s ease-in-out infinite alternate}.bayBalloon{animation:bayLift 5s ease-in-out infinite alternate}.bayTrain{animation:bayRail 18s -8s linear infinite}.baySail{animation:bayDrift 8s ease-in-out infinite alternate}
+@media(min-aspect-ratio:2/1){#startScreen #harbour{height:118%;top:-10%}}
+@media(max-aspect-ratio:3/2){#startScreen #harbour{right:-8%;left:auto;width:108%}#startScreen:before{background:linear-gradient(94deg,#fff9e9 0%,#fff9e9f2 32%,#fff9e900 60%)}#startScreen .bayIntro{padding-left:4vw;width:44%}}
+@media(max-aspect-ratio:1/1){
+ #startScreen #harbour{width:100%;right:0;height:52%;top:auto;bottom:0}
+ #startScreen:before{background:linear-gradient(#fff9e9 45%,#fff9e9ea 52%,transparent 66%)}
+ #startScreen .bayIntro{align-self:start;margin:0 auto;width:min(100%,560px);padding:calc(18px + env(safe-area-inset-top)) 7vw 26px;text-align:center}
+ #startScreen .bayMark{justify-content:center;align-items:center;font-size:10px}.bayMark svg{width:32px}
+ #startScreen #startTitle{font-size:clamp(66px,min(22vw,11vh),110px);margin:0 0 .12em}
+ #bayCopy{font-size:clamp(13px,1.84vh,19px);margin:0 auto 1em}
+ #startScreen button{min-height:52px;padding:8px 18px;border-radius:15px}
+ #startScreen .start-controls{display:none}.bayFine{margin:12px 0 0!important;font-size:12px!important}
+}
+@media(max-height:700px) and (max-aspect-ratio:1/1){#startScreen:before{background:linear-gradient(#fff9e9 54%,#fff9e9ed 63%,transparent 78%)}#startScreen #harbour{height:42%}#startScreen .bayMark{display:none}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){
+ #startScreen .bayIntro{width:45%;padding:12px 1vw 12px max(env(safe-area-inset-left),4vw)}
+ #startScreen .bayMark,#startScreen .start-controls{display:none}
+ #startScreen #startTitle{font-size:17vh}#bayCopy{font-size:14px;margin-bottom:12px}
+ #startScreen button{min-height:45px;padding:6px 16px;font-size:16px;border-radius:13px}
+ #startScreen:before{background:linear-gradient(95deg,#fff9e9 5%,#fff9e9eb 38%,transparent 60%)}
+}
+@media(prefers-reduced-motion:reduce){#startScreen *{animation:none!important;transition:none!important}}
+
+/* Map controls */
+:root{--bay-ink:#133d4e;--bay-paper:#fffbef;--bay-shadow:0 3px 0 #10394536,0 9px 24px #00293938}
+body.inRibera #resetBtn,body.inRibera #citySave,body.inRibera #cityLogout{display:none!important}
+.inRibera #cityTitle::after{content:" · Visita";font-size:.68em;color:#ffcb73}
+body:not(.mobile-mode) .app .top{background:#123b4c!important;border:0!important;box-shadow:none!important}
+body:not(.mobile-mode) .app .top button.btn{border-radius:13px!important;background:#275569!important;box-shadow:0 2px 0 #082f3f!important;color:#fff9e9!important}
+body:not(.mobile-mode) .app .top button.btn:hover{background:#36758a!important}
+body:not(.mobile-mode) .app .top button.btn.active,body:not(.mobile-mode) .app .top button#mainMenuBtn{background:#ffe3a1!important;color:#133d4e!important}
+body:not(.mobile-mode) .app .top button.speed.active{background:#68e0b0!important}
+body:not(.mobile-mode) .app .hud{top:calc(var(--header-height,64px) + 10px)!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none;padding:0!important;gap:7px!important;z-index:9}
+.app .hud .hudCard,.mobile-mode .app .hud{background:var(--bay-paper)!important;color:var(--bay-ink)!important;text-shadow:none!important}
+body:not(.mobile-mode) .app .hud .hudCard{border-radius:15px!important;box-shadow:var(--bay-shadow)!important;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px clamp(8px,1vw,18px)!important;min-width:0!important}
+body:not(.mobile-mode) .app .hud .hudCard:last-child{display:block;min-width:235px!important}
+.app .hud .hudCard .label,.app .hud .dual-progress span{color:#47626b!important;line-height:1.15}
+.app .hud .hudCard .value,.app .hud #cityLevel{color:var(--bay-ink)!important;text-shadow:none}
+.app .hud #cityLevelName{color:#08796d!important;background:none}
+.app .hud .hudCard #balance.good{color:#00734e!important}
+.app .hud .hudCard .value.bad{color:#b73c2b!important}
+.app .hud .city-progress-track{background:#c9ded8!important}
+.app .hud #cityProgressFill{background:#109385!important}
+.app .hud #happinessProgressFill{background:#f49738!important}
+.app #albumShortcut{background:#ffde94;color:#533816;font-weight:800}
+body:not(.mobile-mode) .app .hud .value{font-size:clamp(15px,1.35vw,22px);line-height:1.15;margin:4px 0 0}
+body:not(.mobile-mode) .app .hud #employment{font-size:clamp(12px,1.08vw,18px);max-width:17em;white-space:normal}
+body:not(.mobile-mode) .app .hud .label{font-size:10px}
+body:not(.mobile-mode) .app>.urban-log{top:calc(var(--header-height,64px) + 100px)!important;right:14px;max-width:28vw;border-radius:20px!important;background:#123b4ced!important}
+body:not(.mobile-mode) .app>.urban-log .eventLog{height:34px}
+body #cityGuide{border-radius:18px!important;transform:none;border:0!important;border-top:6px solid #ffb34e!important;background:var(--bay-paper)!important;color:var(--bay-ink)!important;box-shadow:var(--bay-shadow)!important}
+body #cityGuide::before{display:none}
+body #cityGuide #guideTitle{color:#08766c!important;font-family:inherit;font-weight:900}
+body #cityGuide #guideText{color:#254d57!important}
+body #cityGuide button.btn{background:#09786f!important;color:white!important;border:0!important;box-shadow:0 3px 0 #065552!important}
+body #cityGuide #guideClose{background:none!important;color:var(--bay-ink)!important;box-shadow:none!important}
+body:not(.mobile-mode) #cityGuide{max-width:min(310px,29vw);padding:16px!important}
+body:not(.mobile-mode) #cityGuide p#guideText{font-size:14px!important;line-height:1.4!important}
+#quickDock,#assignment,#printToast{position:fixed;z-index:12;bottom:16px;font-family:inherit;border:0;box-shadow:var(--bay-shadow);border-radius:20px}
+#quickDock{display:flex;gap:5px;padding:7px;background:#133d4ef5;left:50%;transform:translateX(-50%)}
+#quickDock button,#assignment,#printToast{font-family:inherit;font-weight:800;font-size:12px;line-height:1.2;cursor:pointer;background:var(--bay-paper);color:var(--bay-ink);transition:transform .18s,background .18s}
+#quickDock button{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:14px;width:clamp(78px,6.65vw,102px);padding:5px 2px 7px;border:0}
+#quickDock button:last-child{width:58px;background:#24566b;color:white}
+#quickDock button strong{font:600 32px/1 system-ui}
+#quickDock button.suggested{box-shadow:inset 0 0 0 3px #ffaa38}
+#quickDock button[aria-pressed=true]{background:#ffcf6a;transform:translateY(-7px);box-shadow:0 4px 0 #e88739}
+#quickDock button:hover,#assignment:hover{transform:translateY(-5px);background:#d2f3df;color:#133d4e}
+#quickDock kbd{position:absolute;top:6px;left:5px;font:800 10px/14px system-ui;color:#617b80}
+#quickDock button span,#quickDock :is(img,svg){display:block;width:60px;height:40px;object-fit:contain;pointer-events:none}
+#quickDock button small{color:#057569;font-size:11px}
+body:not(.mobile-mode) .app #mapStatus{right:auto;left:14px;bottom:16px;max-width:23vw;font-size:12px}
+body:not(.mobile-mode) .app #notice{bottom:134px;max-width:50vw;font-size:13px;text-align:center}
+body:not(.mobile-mode) .app #weatherBadge{right:auto;left:14px;bottom:72px;max-width:22vw}
+body:not(.mobile-mode) .app #layerLegend{bottom:130px}
+#assignment{right:15px;width:clamp(221px,19vw,286px);text-align:left;padding:13px 15px}
+.assignmentHead,.assignmentRow,.assignmentFoot{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.assignmentHead{justify-content:flex-start;gap:10px;margin-bottom:10px}
+.assignmentHead svg{display:block;width:32%;flex:none;transform:rotate(-5deg);border:3px solid white;box-shadow:0 2px 6px #163a4d3b}
+.assignmentHead small,#printToast small{display:block;font-size:10px;letter-spacing:.11em;color:#08776d}
+.assignmentHead strong,#printToast strong{display:block;font-size:15px;line-height:1.15;margin:3px 0}
+.assignmentRow{font-size:11px;font-weight:600;margin:6px 0 3px}
+.assignmentRow b{white-space:nowrap}
+.assignmentTrack{display:block;height:5px;border-radius:8px;background:#d6e5de;overflow:hidden}
+.assignmentTrack i{display:block;height:100%;background:#119c83}
+.assignmentFoot{margin-top:10px;color:#0b756c}
+.assignmentFoot b{color:#77451a;background:#ffe5a7;border-radius:8px;padding:4px 7px}
+#printToast:not([hidden]){display:flex;align-items:center;gap:15px;z-index:45;text-align:left;left:50%;transform:translateX(-50%);bottom:148px;padding:12px;width:min(365px,90vw);border:4px solid #ffc359;animation:printIn .44s ease-out}
+#printToast svg{width:40%;transform:rotate(-4deg);box-shadow:0 2px 8px #11252542;border:4px solid white}
+@keyframes printIn{from{transform:translate(-50%,35px) scale(.8) rotate(-6deg);opacity:0}}
+.mobile-mode #quickDock,body.visiting :is(#quickDock,#assignment,#printToast),.app:has(.buildDrawer.open,.inventoryDrawer.open,.side.open,.layersDrawer.open,.popup.visible,#mobileMenu:not([hidden]),#mobileActions:not([hidden])) :is(#quickDock,#assignment){display:none}
+@media(min-width:801px) and (max-width:1110px){
+ #assignment{bottom:136px;right:55px;width:210px}
+ #assignment .assignmentHead svg{display:none}
+ #quickDock button{width:72px}
+ body:not(.mobile-mode) .app .hud .hudCard{padding:7px!important}
+}
+@media(max-width:800px),(max-height:570px){#quickDock{display:none}body:not(.mobile-mode) .app #notice{bottom:65px}body:not(.mobile-mode) .app .hud{top:calc(var(--header-height,70px) + 6px)!important}body:not(.mobile-mode) .app>.urban-log{top:calc(var(--header-height,70px) + 145px)!important}}
+.mobile-mode #assignment{bottom:calc(var(--nav-h) + var(--safe-bottom) + 48px);right:9px}
+@media(max-width:800px),(pointer:coarse),(max-height:570px){
+ #assignment{width:178px;padding:8px;border-radius:12px}
+ .assignmentHead{margin:0;gap:6px}.assignmentHead strong{font-size:12px;margin:2px 0}.assignmentHead small{font-size:9px}
+ #assignment .assignmentFoot{font-size:10px;margin-top:3px}
+ .assignmentRow,.assignmentTrack{display:none}
+}
+@media(max-height:500px){
+ .mobile-mode #assignment{padding:7px 9px;width:auto;max-width:185px;bottom:calc(var(--nav-h) + var(--safe-bottom) + 44px)}
+ .mobile-mode #assignment .assignmentHead svg,.mobile-mode #assignment .assignmentFoot{display:none}
+ .mobile-mode #assignment .assignmentHead small{font-size:9px}
+ .mobile-mode #assignment .assignmentHead strong{margin:0;font-size:11px}
+}
+.mobile-mode.mobile-sheet-open #assignment{display:none}
+@media(prefers-reduced-motion:reduce){#printToast:not([hidden]),#assignment,#quickDock button{animation:none;transition:none}}
+</style>
 </head>
 <body>
 <section id="municipalModal" hidden role="dialog" aria-modal="true" aria-labelledby="municipalTitle"><div class="municipalSheet"><div class="municipalHead"><h2 id="municipalTitle">Ayuntamiento</h2><button class="btn" id="municipalClose" aria-label="Cerrar Ayuntamiento">×</button></div><p id="municipalSummary"></p>      <div class="panel">
@@ -454,7 +599,16 @@ input:focus,select:focus{outline:2px solid #7be3c088!important;outline-offset:1p
         <div class="sub">Más impuestos aumentan la recaudación, pero reducen satisfacción y atractivo residencial.</div>
       </div><div id="ordinanceList"></div></div></section>
 <section id="startScreen" class="game-screen" role="dialog" aria-modal="true" aria-labelledby="startTitle">
- <div class="start-card"><div class="start-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p class="screen-kicker">TU CIUDAD · TU HISTORIA</p><h1 id="startTitle">DG<span>city</span></h1><p>De las primeras calles a una ciudad llena de vida.</p><button class="btn primary-action" id="startPlay">Entrar a mi ciudad</button><p class="screen-note">Tu ciudad se guarda en este navegador. Completa encargos y colecciona ocho postales.</p><p class="start-controls"><b>Controles:</b> arrastra para girar · botón derecho para desplazarte · rueda para hacer zoom</p><div class="start-hints"><span>Construye</span><span>Conecta</span><span>Hazla crecer</span></div></div>
+ <svg id="harbour" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice"></svg>
+ <div class="bayIntro">
+  <div class="bayMark"><svg viewBox="0 0 48 36" width="46" aria-hidden="true"><path fill="#f35d39" d="M0 36V14l9-7 9 7v22Z"/><path fill="#108c82" d="M20 36V0h13v36Z"/><path fill="#ffa62d" d="M35 36V20l13-6v22Z"/><path stroke="#fff9e6" stroke-width="3" d="M24 7h5m-5 7h5m-5 7h5M7 22h4m-4 6h4"/></svg>Urbanismo en miniatura</div>
+  <h1 id="startTitle">DG<span>city</span></h1>
+  <p id="bayCopy">Traza las calles, recibe a tus primeros vecinos y colecciona ocho postales de tu ciudad.</p>
+  <button id="startPlay"><span id="bayStart">Fundar mi ciudad</span><span aria-hidden="true">→</span></button>
+  <button id="exploreRibera"><svg viewBox="0 0 32 32" width="29" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#c6ecdc"/><path d="M23 7 19 19 9 25 13 13Z" fill="#f75a37"/><path d="M19 19 9 25 13 13Z" fill="#113d50"/></svg><span>Explorar Ribera<small>Ciudad jugable · Nivel 4</small></span><b aria-hidden="true">↗</b></button>
+  <p class="bayFine">Ribera se reinicia al recargar. Tu ciudad se guarda aparte en este navegador.</p>
+  <p class="start-controls">Arrastra para girar · Botón derecho para mover · Rueda para acercar</p>
+ </div>
 </section>
 <section id="emergencyScreen" class="game-screen emergency" hidden role="dialog" aria-modal="true" aria-labelledby="emergencyTitle"><div class="emergency-card"><p class="screen-kicker">TESORERÍA MUNICIPAL</p><h2 id="emergencyTitle">Tu ciudad necesita un rescate</h2><div id="emergencyBalance"></div><p id="emergencyMessage"></p><div id="emergencyLoanSlot"><div id="loanForm"><label>Importe (€)<input id="loanAmount" type="number" min="1" step="1" placeholder="Importe máximo disponible"></label><label>Plazo<select id="loanMonths"><option value="1.5">1,5 meses · 6% total</option><option value="3" selected>3 meses · 12% total</option><option value="6">6 meses · 24% total</option></select></label><p id="loanQuote"></p><button class="btn" id="borrowBtn">Pedir préstamo</button></div></div><button class="btn danger-action" id="endCity">Rechazar rescate · Game Over</button><button class="btn primary-action" id="restartCity" hidden>Crear una nueva ciudad</button></div></section>
 <div hidden id="cityAccess" class="city-access" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
@@ -505,6 +659,9 @@ input:focus,select:focus{outline:2px solid #7be3c088!important;outline-offset:1p
     <div class="hudCard"><span class="value" id="cityLevel">Nivel 1 · Caserío</span> <button type="button" id="albumShortcut" title="Encargos y postales">✉ Álbum</button><div class="dual-progress"><div><span id="populationGoal"></span><div class="city-progress-track"><i id="cityProgressFill"></i></div></div><div><span id="happinessGoal"></span><div class="city-progress-track happiness-track"><i id="happinessProgressFill"></i></div></div></div></div>
   </div>
 
+  <nav id="quickDock" aria-label="Construcción rápida"></nav>
+  <button type="button" id="assignment" title="Ver objetivos y recompensas"></button>
+  <button type="button" id="printToast" hidden aria-live="polite"></button>
   <div class="main">
     <div>
       <div class="mapShell" id="mapShell">
@@ -1046,6 +1203,7 @@ function newState(seed=true){
   };
  return seed?seedMunicipality(state):state;
 }
+let showcase=false,showcaseSave=null,startAfterRotate=false;
 let S=newState();
 let runningSpeed=0;
 let lastFrame=performance.now();
@@ -2168,7 +2326,7 @@ function earnPostcards(){
   S.postcards.push(c.id);changeMoney(c.reward);payout+=c.reward;
   addEvent(`Postal conseguida · ${c.title} · +${euro(c.reward)}`,'good','routine');
  }
- showNotice(`✉ ${won.length===1?won[0].title:won.length+' postales'} · +${euro(payout)} · Datos → Álbum`);
+ celebratePrint(won,payout);
  const button=$('#albumShortcut');
  button.classList.add('newPrint');
  if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
@@ -2273,7 +2431,7 @@ function easeInOut(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
 function flyCamera(to,ms){
  if(typeof requestAnimationFrame!=='function'){Object.assign(cam,to);return;}
  const from={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,target:cam.target.slice()},start=performance.now();keepFxRunning(ms+100);
- const step=()=>{const t=easeInOut(clamp((performance.now()-start)/ms,0,1));
+ const step=()=>{if(!$('#startScreen').hidden)return;const t=easeInOut(clamp((performance.now()-start)/ms,0,1));
   cam.yaw=from.yaw+(to.yaw-from.yaw)*t;cam.pitch=from.pitch+(to.pitch-from.pitch)*t;cam.dist=from.dist+(to.dist-from.dist)*t;cam.target=from.target.map((v,i)=>v+(to.target[i]-v)*t);
   if(t<1)requestAnimationFrame(step);};
  requestAnimationFrame(step);
@@ -2405,8 +2563,8 @@ $('#cityNameForm').addEventListener('submit',e=>{
 function renameCity(name){const clean=String(name||'').trim();if(!clean||clean.length>32){showNotice('Usa entre 1 y 32 caracteres.');return false;}if(clean===S.cityName)return true;if(!canAfford(10000)){showNotice('Cambiar el nombre cuesta 10.000 €.');return false;}changeMoney(-10000);S.cityName=clean;renderUI();return true;}
 
 const CITY_GUIDE=[
- ['#buildDrawerTab','1 de 6 · Amplía la calle central','Ya tienes Ayuntamiento y una carretera de lado a lado. Extiende esa red con un tramo: todas las carreteras deben conectar con ella; no se permiten calles aisladas.','road',7],
- ['#buildDrawerTab','2 de 6 · Dos viviendas','Elige Vivienda y coloca dos casas en parcelas claras que toquen un lado de tu carretera. Las viviendas traen vecinos: el 70% busca trabajo y todos pagan impuestos.','residential',2],
+ ['#buildDrawerTab','1 de 6 · Amplía la calle central','Pulsa Trazar carretera y elige una parcela con un rombo dorado. El nuevo tramo debe tocar la calle del Ayuntamiento.','road',7],
+ ['#buildDrawerTab','2 de 6 · Dos viviendas','Elige Vivienda y coloca dos casas sobre rombos dorados junto a la calle. El 70% de los nuevos vecinos buscará trabajo.','residential',2],
  ['#buildDrawerTab','3 de 6 · Trabajo para tus vecinos','Coloca un comercio conectado a tus viviendas. El dinero sale de los comercios y de los impuestos. Un comercio gana según su plantilla: con la mitad de trabajadores, la mitad de dinero; y sin mercancías de la industria (N2) rinde al 70%. En Mercado laboral, 0% de paro con vacantes significa que faltan vecinos: construye viviendas. El Balance por hora es ingresos menos gastos: si el dinero baja de cero, bancarrota.','commercial',1],
  ['#buildDrawerTab','4 de 6 · Agua para empezar','Coloca un depósito de agua junto a la carretera. La conexión eléctrica inicial ya da energía: podrás construir tu propia central al llegar a ciudad N2.','water',1],
  ['#dataTab','5 de 6 · Comprueba los suministros','Abre Datos. El primer número es el consumo y el segundo, la capacidad. Rojo significa déficit; el texto indica el margen disponible. Amplía la red si falta agua o electricidad.'],
@@ -2431,9 +2589,10 @@ function guideRequirementMet(step=CITY_GUIDE[guideStep]){
 function activateGuideStep(){
  const step=CITY_GUIDE[S.tutorialStep||0];if(!step)return;
  if(step[3]){
-  if(!buildDrawerOpen)$('#buildDrawerTab').click();
+  if(MOBILE&&!buildDrawerOpen)$('#buildDrawerTab').click();
+  if(!MOBILE&&buildDrawerOpen)$('#buildDrawerTab').click();
   if(step[3]==='road')setRoadAction('build');else{cancelAction();S.tool=step[3];renderPalette();updateMapStatus();}
-  $('#palette [data-type="'+step[3]+'"]')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(MOBILE)$('#palette [data-type="'+step[3]+'"]')?.scrollIntoView({block:'nearest',behavior:'smooth'});
  }else if(step===CITY_GUIDE[4]){if(analysisDrawer!=='data')toggleAnalysis('data');}
  else cancelAction();
  renderCityGuide();
@@ -2446,14 +2605,7 @@ function advanceGuide(skip=false){
  renderCityGuide();
 }
 // Typewriter: every character is a span revealed by a CSS delay, so the full text stays in the DOM (screen readers, tests).
-function typeGuideText(text,reduced=false){
- const el=$('#guideText');if(el.dataset.full===text)return;
- el.dataset.full=text;el.textContent=text;el.classList.remove('typed');
- if(reduced||typeof Element==='undefined'||!(el instanceof Element))return;
- const esc=c=>c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c;
- el.innerHTML=[...text].map((c,i)=>`<span class="tw" style="--i:${i}">${esc(c)}</span>`).join('');
-}
-// The post-it never sits on top of an open menu: try a few spots and keep the first one that is free.
+// Keep guidance clear of open panels.
 let guidePlaceTimer=0;
 function placeGuideNote(){
  const note=$('#cityGuide');
@@ -2464,27 +2616,25 @@ function placeGuideNote(){
  add($('#dataTab'));add($('#layersTab'));
  if(popup.classList.contains('visible'))add(popup);
  if($('#inventoryDrawer').classList.contains('open'))add($('#inventoryDrawer'));
+  add($('#quickDock'));add($('#assignment'));add($('.urban-log'));
  add($('.top'));add($('.hud'));if(!$('#roadTools').hidden)add($('#roadTools'));
  const w=note.offsetWidth||300,h=note.offsetHeight||280,W=window.innerWidth||1280,H=window.innerHeight||800,m=14;
  const left=buildDrawerOpen?$('#buildDrawer').getBoundingClientRect().right+24:70;
- const spots=[[left,H-65-h],[left,Math.max(150,H/2-h/2)],[W/2-w/2,H-60-h],[W-w-70,H-65-h],[left,150]];
+ const spots=[[left,Math.max(180,$('.hud').getBoundingClientRect().bottom+18)],[left,H-145-h],[left,Math.max(150,H/2-h/2)],[W-w-70,H-145-h],[left,150]];
  const free=([x,y])=>x>=8&&y>=8&&x+w<=W-8&&y+h<=H-8&&blockers.every(r=>x+w+m<r.left||x-m>r.right||y+h+m<r.top||y-m>r.bottom);
  const [x,y]=spots.find(free)||spots[0];
  note.style.left=Math.round(x)+'px';note.style.top=Math.round(y)+'px';note.style.bottom='auto';
  if(!guidePlaceTimer)guidePlaceTimer=setInterval(placeGuideNote,400);
 }
-// Changing notes: the old one peels off, a short pause, then the new one drops in slowly.
-let guideSwap=null;
 function showGuideNote(note,title,text,reduced){
- if(guideSwap){guideSwap.title=title;guideSwap.text=text;return;}
- if($('#guideTitle').textContent===title){note.hidden=false;typeGuideText(text,reduced);placeGuideNote();return;}
- const wasShown=!note.hidden&&!!$('#guideTitle').textContent;guideSwap={title,text};
- const apply=()=>{const next=guideSwap;guideSwap=null;note.hidden=false;$('#guideTitle').textContent=next.title;typeGuideText(next.text,reduced);placeGuideNote();
-  if(!reduced)note.animate?.([{opacity:0,transform:'translate(-16px,-40px) rotate(-10deg) scale(.9)'},{opacity:1,transform:'translate(0,4px) rotate(1.8deg) scale(1.03)',offset:.6},{transform:'translate(0,-1px) rotate(-1.6deg) scale(.995)',offset:.82},{opacity:1,transform:'rotate(-1deg)'}],{duration:820,easing:'cubic-bezier(.2,.8,.25,1)'});};
- if(wasShown&&!reduced&&typeof note.animate==='function'){
-  const peel=note.animate([{opacity:1,transform:'rotate(-1deg)'},{opacity:0,transform:'translate(30px,-22px) rotate(8deg) scale(.96)'}],{duration:360,easing:'ease-in',fill:'forwards'});
-  setTimeout(()=>{peel.cancel?.();apply();},360+380);
- }else apply();
+ const changed=note.hidden||$('#guideTitle').textContent!==title;
+ note.hidden=false;
+ if(changed)$('#guideTitle').textContent=title;
+ if($('#guideText').textContent!==text)$('#guideText').textContent=text;
+ if(changed){
+  placeGuideNote();
+  if(!reduced)note.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:190,easing:'ease-out'});
+ }
 }
 function renderCityGuide(){
  guideStep=S.tutorialStep||0;
@@ -2831,6 +2981,63 @@ function buildingSpecs(type){
   if(d.coverage)parts.push(`<b>Cobertura N1:</b> ${fmt(d.coverage[1])} hab.`);
   return parts.join("<br>");
 }
+const favourites=[['road','Calle'],['residential','Vivienda'],['commercial','Comercio'],['water','Agua'],['park','Parque']];
+function renderDock(){
+ if(MOBILE)return;
+ const dock=$('#quickDock');
+ for(const [i,[type,label]] of favourites.entries()){
+  let item=$('#quick-'+type);
+  if(!dock._ready){
+   item=document.createElement('button');item.type='button';item.id='quick-'+type;
+   item.addEventListener('click',()=>chooseBuild(type));
+   dock.appendChild(item);
+  }
+  const cost=S.debug?'Gratis':euro(buildPrice(type)),art=thumbSVG(type);
+  if(item._art!==art||item._cost!==cost){
+   item.innerHTML=`<kbd>${i+1}</kbd><span>${art}</span>${label}<small>${cost}</small>`;
+   item._art=art;item._cost=cost;
+   item.title=`${DEF[type].name} · ${cost} · Tecla ${i+1}`;
+  }
+  item.setAttribute('aria-pressed',String(S.tool===type));
+  item.classList.toggle('suggested',!S.tutorialDone&&CITY_GUIDE[S.tutorialStep||0]?.[3]===type);
+ }
+ if(!dock._ready){
+  const more=document.createElement('button');more.innerHTML='<strong>＋</strong>Todo';more.title='Abrir catálogo de construcción';
+  more.addEventListener('click',()=>$('#buildDrawerTab').click());dock.appendChild(more);
+  dock._ready=true;
+ }
+}
+document.addEventListener('keydown',e=>{
+ if(MOBILE||e.repeat||e.ctrlKey||e.altKey||e.metaKey||!cloudReady||walk||$('.app').inert||!$('#municipalModal').hidden||
+ $('#levelModal').classList.contains('visible')||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+ if(!/^[1-5]$/.test(e.key))return;
+ e.preventDefault();chooseBuild(favourites[Number(e.key)-1][0]);
+});
+function renderAssignment(){
+ const panel=$('#assignment'),card=POSTCARDS.find(c=>!S.postcards.includes(c.id)&&c.level<=S.cityLevel);
+ const next=LEVELS[S.cityLevel];
+ const goals=card?card.goals():[],key=JSON.stringify([card?.id,S.cityLevel,S.postcards.length,S.debug,goals.map(([,v])=>Math.floor(v))]);
+ if(panel._key===key)return;
+ panel._key=key;
+ const stamp=card||POSTCARDS[POSTCARDS.length-1];
+ if(!prints.has(stamp.id))prints.set(stamp.id,postcardArt(stamp.id));
+ panel.innerHTML=`<span class="assignmentHead">${prints.get(stamp.id)}<span><small>${S.debug?'PAUSA':card?'ENCARGO':'ÁLBUM'} · ${S.postcards.length}/8</small><strong>${card?card.title:next?'Próxima meta':'Álbum completo'}</strong></span></span>`+
+ (card?goals.map(g=>{
+   const [label,value,target,lower]=g,met=goalMet(g);
+   const ratio=met?100:Math.max(0,Math.min(99,100*(lower?target/value:value/target)));
+   return `<span class="assignmentRow"><span>${label}</span><b>${met?'✓ ':''}${lower?Math.ceil(value):Math.floor(value)} ${lower?'≤':'/'} ${target}</b></span><span class="assignmentTrack"><i style="width:${ratio}%"></i></span>`;
+  }).join(''):'')+
+ `<span class="assignmentFoot"><b>${card?'+'+euro(card.reward):next?'Nivel '+(S.cityLevel+1):'8/8'}</b> ${card?'Ver álbum':'Ver plan'} →</span>`;
+ panel.dataset.page=card?'Álbum':'Plan';
+}
+$('#assignment').addEventListener('click',()=>selectPlan($('#assignment').dataset.page));
+let printTimer;
+function celebratePrint(won,payout){
+ const toast=$('#printToast');
+ toast.innerHTML=postcardArt(won[0].id)+`<span><small>POSTAL CONSEGUIDA</small><strong>${won.length>1?won.length+' postales':won[0].title}</strong>+${euro(payout)} · Abrir álbum →</span>`;
+ toast.hidden=false;clearTimeout(printTimer);printTimer=setTimeout(()=>toast.hidden=true,5600);
+}
+$('#printToast').addEventListener('click',()=>{$('#printToast').hidden=true;selectPlan('Álbum');});
 function renderPalette(){
   const p=$("#palette");p.innerHTML="";
   [...ORDER].sort((a,b)=>DEF[a].unlock-DEF[b].unlock||buildPrice(a)-buildPrice(b)).forEach(type=>{
@@ -2840,14 +3047,18 @@ function renderPalette(){
     b.innerHTML=`<div class="buildTop"><div class="buildThumb">${thumbSVG(type)}</div><div><div class="buildCat">${cat}</div><div class="buildName">${d.name}</div><div class="buildCost">${S.debug?"GRATIS":euro(buildPrice(type))}</div></div></div><div class="buildDetails">${buildingSpecs(type)}</div>${locked?`<span class="lock">${buildingLockText(type)}</span>`:""}`;
     p.appendChild(b);
   });
+  renderDock();
 }
 $("#palette").addEventListener("click",e=>{
-  const b=e.target.closest("[data-type]");if(!b)return;const type=b.dataset.type,d=DEF[type];
+  const b=e.target.closest("[data-type]");if(b)chooseBuild(b.dataset.type);
+});
+function chooseBuild(type){
+  const d=DEF[type];
   if(!S.debug&&S.cityLevel<d.unlock){showNotice(buildingLockText(type));return;}
   if(type==='road'){if(S.tool==='road'){cancelAction();return;}S.manualRotation=null;setRoadAction('build');return;}
   if(S.tool===type){cancelAction();return}
   S.manualRotation=null;S.moving=null;S.tool=type;S.previewRot=randomRotation(type);closePopup();renderPalette();updateMapStatus();
-});
+}
 let buildDrawerOpen=false;
 $("#buildDrawerTab").addEventListener("click",()=>{$('#inventoryDrawer').classList.remove('open');if(MOBILE)mobileClosePanels('build');buildDrawerOpen=!buildDrawerOpen;$("#buildDrawer").classList.toggle("open",buildDrawerOpen);$("#buildDrawerTab").classList.toggle("open",buildDrawerOpen);$("#buildDrawerTab").setAttribute("aria-expanded",String(buildDrawerOpen));soundFx("ui")});
 $("#inspectBtn").addEventListener("click",()=>{cancelAction()});
@@ -5193,9 +5404,35 @@ function drawCivicMotion(buildings,time=industryClock){
   activeHeatColor=null;
  }
 }
+// Reuse the scenery revision. Only scan the road network after the map changes.
+let lotCache={};
+function connectedLots(){
+ if(lotCache.city!==S||lotCache.key!==sceneryKey){
+  const cells=new Set();
+  for(const road of municipalRoads())for(const c of neighbors(road))
+   if(S.landUnlocked[c]&&!S.grid[c]&&!S.river[c])cells.add(c);
+  lotCache={city:S,key:sceneryKey,points:[...cells].map(c=>{
+   const {x,z}=coord(c);return {c,...worldFromCell(x,z)};
+  })};
+ }
+ return lotCache.points;
+}
+function drawLotHints(){
+ if(walk||S.moving||S.layer!=='none'||!['road','residential','commercial','water','park'].includes(S.tool)||
+   (S.tool==='road'&&(S.roadAction!=='build'||roadDragging)))return;
+ const fp=footprint(S.tool,0);
+ if(fp.w!==1||fp.h!==1)return;
+ let count=0;
+ for(const {c,x,z} of connectedLots()){
+  if(c===S.hoverCell||Math.abs(x-cam.target[0])>7||Math.abs(z-cam.target[2])>7)continue;
+  drawBox(x,.028,z,.24,.02,.24,'#11625c',Math.PI/4,.24);
+  drawBox(x,.042,z,.15,.014,.15,'#ffec93',Math.PI/4,.67);
+  if(++count>=48)break;
+ }
+}
 function renderDynamicScenery(sun,buildings){
  captureParts=[];captureScene=false;activeBuildingTransform=null;activeHeatColor=null;
- drawRiverSurface();drawTrafficSignals(buildings);drawCivicMotion(buildings);drawRiverTradeAndWind(buildings);drawIndustryProduction(buildings);drawCars(sun,buildings);drawDemolitions();drawRecyclingMotion(buildings);drawChimneyPulses(sun,buildings);drawSmiles();drawDebugOverlays(buildings);
+ drawLotHints();drawRiverSurface();drawTrafficSignals(buildings);drawCivicMotion(buildings);drawRiverTradeAndWind(buildings);drawIndustryProduction(buildings);drawCars(sun,buildings);drawDemolitions();drawRecyclingMotion(buildings);drawChimneyPulses(sun,buildings);drawSmiles();drawDebugOverlays(buildings);
  const data=vertexDataForParts(captureParts,true);captureParts=null;
  gl.bindBuffer(gl.ARRAY_BUFFER,dynamicBatchBuffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);drawBatch(dynamicBatchBuffer,data.length/12,sun);
  drawDynamicModels(sun);
@@ -5472,7 +5709,8 @@ function confirmMobilePlacement(){
 }
 function mobileGuideText(step,tip){
  if(tip)return step[2];
- const gestures=step[3]==='road'?' Toca Construcción, elige Carretera y pulsa Colocar. Arrastra un dedo desde la calle central. Dos dedos mueven la cámara y pellizcar acerca o aleja.':step[3]?' Toca Construcción, elige el edificio y pulsa Colocar. Toca una parcela para construir; puedes usar Deshacer si te equivocas.':step===CITY_GUIDE[4]?' Toca Datos en la barra inferior.':' Toca una vivienda en el mapa para consultar su ficha. Cierra la ficha para seguir jugando.';
+ if(step[3]==='road')return 'Toca Construcción, elige Carretera y pulsa Colocar. Arrastra un dedo desde la calle central hacia un rombo dorado. Dos dedos mueven la cámara y pellizcar acerca o aleja.';
+ const gestures=step[3]?' Toca Construcción, elige el edificio y pulsa Colocar. Toca una parcela para construir; puedes usar Deshacer si te equivocas.':step===CITY_GUIDE[4]?' Toca Datos en la barra inferior.':' Toca una vivienda en el mapa para consultar su ficha. Cierra la ficha para seguir jugando.';
  return step[2]+gestures;
 }
 function syncMobile(){
@@ -5522,7 +5760,9 @@ function initMobile(){
  $('#palette').addEventListener('click',()=>{clearMobilePlacement();syncMobile();});
  $('#guideAction').addEventListener('click',()=>{document.body.classList.remove('mobile-guide-expanded');if(DEF[S.tool])mobileClosePanels();});
 $('#leaveVisit').title='Dejar de visitar';$('#visitBtn').title='Arrastra el muñeco hasta una carretera para pasear';$('#rotateBtn').title='Girar edificio';
- const viewport=()=>{resetMobileGesture();const portrait=window.innerHeight>window.innerWidth;orientation.hidden=!portrait;document.body.classList.toggle('mobile-portrait',portrait);if(portrait){runningSpeed=0;simulationClock=0;}const v=window.visualViewport;document.body.style.setProperty('--mobile-vh',(v?.height||window.innerHeight)+'px');document.body.style.setProperty('--mobile-top',(v?.offsetTop||0)+'px');syncMobile();};
+ const viewport=()=>{resetMobileGesture();const portrait=window.innerHeight>window.innerWidth;orientation.hidden=!portrait;document.body.classList.toggle('mobile-portrait',portrait);if(portrait){runningSpeed=0;simulationClock=0;$$('.speed').forEach(b=>b.classList.toggle('active',b.dataset.speed==='0'));}
+ else if(startAfterRotate&&showcase&&cloudReady){startAfterRotate=false;runningSpeed=1;markActivity();wakeRender();$$('.speed').forEach(b=>b.classList.toggle('active',b.dataset.speed==='1'));}
+ const v=window.visualViewport;document.body.style.setProperty('--mobile-vh',(v?.height||window.innerHeight)+'px');document.body.style.setProperty('--mobile-top',(v?.offsetTop||0)+'px');syncMobile();};
  window.visualViewport?.addEventListener('resize',viewport);window.addEventListener('resize',viewport);window.addEventListener('blur',resetMobileGesture);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetMobileGesture();});
  mobile.ready=true;document.body.classList.toggle('mobile-guide-expanded',!S.tutorialDone);viewport();syncMobile();
 }
@@ -5765,6 +6005,7 @@ function renderEmergency(){
  const bankrupt=!S.debug&&S.money<0,over=!!S.gameOver,visible=bankrupt||over;
  if(visible&&walk)endVisit();
  $('#emergencyScreen').hidden=!visible;
+ if(visible)$('#restartCity').textContent=showcase?'Volver al inicio':'Nueva ciudad';
  if(visible){runningSpeed=0;simulationClock=0;$('.app').inert=true;$('#cityGuide').hidden=true;
   $('#emergencyTitle').textContent=over?'Game Over':'Tu ciudad necesita un rescate';$('#emergencyBalance').textContent=euro(S.money);
   $('#emergencyMessage').textContent=over?'La ciudad ha cerrado sus cuentas. Puedes empezar una nueva partida.':S.loan?'Ya tienes un préstamo pendiente. No hay otro rescate disponible.':-S.money>loanLimit()?'La deuda supera el límite de rescate de tu ciudad.':'El tiempo está detenido. Solicita un préstamo para recuperar la solvencia o da por terminada esta ciudad.';
@@ -5797,6 +6038,7 @@ function renderUI(recalculate=true){
   $('#populationDetail').title='Población no activa: menores, jubilados y otras personas que no buscan empleo.';
   if($('#cityLevel')._level!==S.cityLevel){$('#cityLevel')._level=S.cityLevel;$('#cityLevel').innerHTML=`Nivel ${S.cityLevel} · <span id="cityLevelName" data-level="${S.cityLevel}">${LEVELS[S.cityLevel-1].name}</span>`;}
   renderPlan();
+  renderAssignment();
   $('#albumShortcut').textContent='✉ Álbum '+S.postcards.length+'/'+POSTCARDS.length;
   $('#albumShortcut').setAttribute('aria-label','Álbum de postales y encargos · '+S.postcards.length+' de '+POSTCARDS.length);
   const nextCity=LEVELS[S.cityLevel];
@@ -5838,7 +6080,7 @@ $$(".speed").forEach(b=>b.addEventListener("click",()=>{
 }));
 $("#soundBtn").addEventListener("click",()=>{soundEnabled=!soundEnabled;if(masterGain)masterGain.gain.value=soundEnabled?.62:0;if(!soundEnabled){for(const src of audioSources){try{src.stop()}catch{}}silenceAmbience();}lastAmbienceTick=0;$("#soundBtn").textContent=`🔊 Sonido: ${soundEnabled?"ON":"OFF"}`;refreshTopIcons();if(soundEnabled){ensureAudio();soundFx("test")}});
 $("#resetBtn").addEventListener("click",async()=>{
-  if(!cloudReady||(!S.gameOver&&!window.confirm('¿Fundar otra ciudad? Se sustituirán la ciudad guardada y su álbum en este navegador.')))return;
+  if(showcase||!cloudReady||(!S.gameOver&&!window.confirm('¿Fundar otra ciudad? Se sustituirán la ciudad guardada y su álbum en este navegador.')))return;
   $('#albumShortcut').classList.remove('newPrint');
   guideStep=0;cars=[];serviceCars=[];serviceRoadKey="";trafficRoutes=[];S=newState();await nameNewCity();simulationClock=0;markActivity();S.previewRot=randomRotation("residential");runningSpeed=0;$$(".speed").forEach(x=>x.classList.toggle("active",Number(x.dataset.speed)===0));
   $("#eventLog").innerHTML="";closePopup();addEvent(`Nueva ciudad: terreno vacío y conexión regional de ${power(STARTER_POWER_CAP)}. Empieza trazando carreteras y creando tus primeras infraestructuras.`,"good");
@@ -5858,13 +6100,12 @@ $('#musicBtn').addEventListener('click',toggleMusic);$('#debugLevelBtn').addEven
 $('#dayNightBtn').addEventListener('click',()=>{S.dayNight=S.dayNight===false;renderUI();});
 document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&$('#cityAccess').hidden){e.preventDefault();rotatePlacement();}});
 $('#guideClose').addEventListener('click',()=>advanceGuide(true));
-$('#guideText').addEventListener('click',()=>$('#guideText').classList.add('typed'));
 $('#guideNext').addEventListener('click',()=>advanceGuide());
 $('#guideAction').addEventListener('click',activateGuideStep);
 /* ---------- Bucle ---------- */
 let simulationClock=0,uiClock=0,renderPending=false,effectsClock=0,lastEffectsNow=0,inRenderLoop=false;
 function visualEffectsTime(){return effectsClock;}
-function wakeRender(){if(!renderPending&&!document.hidden){if(!inRenderLoop)lastFrame=performance.now();renderPending=true;requestAnimationFrame(loop);}}
+function wakeRender(){if(!$('#startScreen').hidden)return;if(!renderPending&&!document.hidden){if(!inRenderLoop)lastFrame=performance.now();renderPending=true;requestAnimationFrame(loop);}}
 function needsContinuousRender(buildings){return !!(performance.now()<fxUntil||lightning.strikes.length||runningSpeed||walk||visitDrag||buildings.some(b=>b.born&&performance.now()-b.born<BORN_MS));}
 function markActivity(now=performance.now()){lastActivityAt=now;inactivityPaused=false;}
 function pauseForInactivity(){
@@ -5881,7 +6122,7 @@ function tickSimulation(now){
  return elapsed;
 }
 function loop(now){
- renderPending=false;if(document.hidden)return;inRenderLoop=true;debugTools.frames++;
+ renderPending=false;if(document.hidden||!$('#startScreen').hidden)return;inRenderLoop=true;debugTools.frames++;
  const dt=Math.min(.10,tickSimulation(now));uiClock+=dt;updateVisit(dt);
  const buildings=uniqueBuildings();
  // Animation time only advances while the game runs (or while walking), so pausing freezes smoke, blades, water,
@@ -5905,15 +6146,17 @@ wakeRender();
 /* Player-owned cloud persistence. Gameplay state contains no identity or credentials. */
 let cloudUser=null,cloudVersion=0,cloudReady=false,cloudLast='',cloudPending=null,cloudBlocked=false;
 const access=$('#cityAccess'),loginForm=$('#cityLoginForm'),accessError=$('#cityAccessError');
-function cloudStatus(text){if(demoTemporary)text='Sin guardar · solo en esta pestaña';$('#citySaveStatus').textContent=text;$('#citySave').title='Guardar partida · '+text;$('#citySave').classList.toggle('temporarySave',demoTemporary);}
+function cloudStatus(text){if(showcase)text='Visita libre · solo en esta pestaña';else if(demoTemporary)text='Sin guardar · solo en esta pestaña';$('#citySaveStatus').textContent=text;$('#citySave').title='Guardar partida · '+text;$('#citySave').classList.toggle('temporarySave',demoTemporary);}
 function gate(message='',conflict=false){cloudReady=false;runningSpeed=0;simulationClock=0;$('.app').inert=true;access.hidden=false;accessError.textContent=message;$('#cityReload').hidden=!conflict;loginForm.hidden=conflict;}
 const DEMO_KEY='dgcity-demo-city';let demoMem=null,demoTemporary=false;
 function demoRead(persisted=false){
+ if(showcase)return showcaseSave||{version:0,state:null};
  if(!persisted&&demoTemporary&&demoMem)return demoMem;
  try{const t=localStorage.getItem(DEMO_KEY);if(t)return JSON.parse(t);}catch{}
  return demoMem||{version:0,state:null};
 }
 function demoWrite(v){
+ if(showcase){showcaseSave=v;return v.version;}
  const previous=demoRead(true);
  if(v.version!==(previous.version||0)+1){
   demoTemporary=false;
@@ -5962,7 +6205,7 @@ async function openPlayer(user){
  if(saved.state)restoreCity(saved.state);else {S=newState();await nameNewCity();renderAll();}
  cloudLast=saved.state?JSON.stringify(saved.state):'';cloudReady=true;
  if(!saved.state&&!await saveCity()){cloudReady=false;throw new Error('No se pudo crear tu ciudad. Pulsa Continuar para reintentar.');}
- $('#cityPlayerName').textContent=user.username;access.hidden=true;$('.app').inert=false;renderEmergency();cloudStatus('Ciudad guardada');$('#cityRetry').hidden=true;
+ $('#cityPlayerName').textContent=user.username;access.hidden=true;$('.app').inert=false;renderEmergency();renderCityGuide();wakeRender();cloudStatus('Ciudad guardada');$('#cityRetry').hidden=true;
 }
 async function resumePlayer(){gate('Conectando…');$('#cityRetry').hidden=true;try{const {user}=await cityRequest('session');if(user)await openPlayer(user);else{accessError.textContent='';loginForm.hidden=false;$('#cityUsername').focus();}}catch(e){gate(e.message);$('#cityRetry').hidden=false;}}
 loginForm.addEventListener('submit',async e=>{e.preventDefault();const registration=e.submitter?.value==='register';const buttons=loginForm.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);accessError.textContent=registration?'Preparando tu ciudad…':'Entrando…';try{const {user}=await cityRequest(registration?'register':'login','POST',{username:$('#cityUsername').value,password:$('#cityPassword').value});$('#cityPassword').value='';await openPlayer(user);}catch(error){accessError.textContent=error.message;}finally{buttons.forEach(b=>b.disabled=false);}});
@@ -5972,11 +6215,138 @@ $('#citySave').addEventListener('click',saveCity);
 $('#cityLogout').addEventListener('click',async()=>{runningSpeed=0;if(!await saveCity())return;try{await cityRequest('logout','POST',{});cloudUser=null;cloudVersion=0;cloudLast='';cloudReady=false;S=newState();renderAll();gate();loginForm.hidden=false;$('#cityPassword').value='';$('#cityUsername').focus();}catch(e){cloudStatus(e.message);}});
 setInterval(()=>{void saveCity();},10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)void saveCity();});
-window.addEventListener('beforeunload',e=>{if(cloudReady&&(demoTemporary||JSON.stringify(citySnapshot())!==cloudLast)){e.preventDefault();e.returnValue='';}});
-$('#startPlay').addEventListener('click',()=>{void startMusic();$('#startScreen').hidden=true;void resumePlayer();});
-$('#mainMenuBtn').addEventListener('click',async()=>{runningSpeed=0;simulationClock=0;if(!await saveCity())return;$('#startScreen').hidden=false;access.hidden=true;$('.app').inert=true;renderCityGuide();});
+window.addEventListener('beforeunload',e=>{if(!showcase&&cloudReady&&(demoTemporary||JSON.stringify(citySnapshot())!==cloudLast)){e.preventDefault();e.returnValue='';}});
+/* Original waterfront illustration, generated once. Motion only uses CSS transforms. */
+function drawHarbour(){
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`;
+ const path=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+ const at=(x,y,g)=>`<g transform="translate(${x} ${y})">${g}</g>`;
+ const pine=(x,y,k)=>at(x,y,`<g transform="scale(${k})"><path fill="#146462" d="M-21 0 0-82 21 0Z"/><path fill="#26937a" d="M-21 0 0-82 0-6Z"/></g>`);
+ const row=(x,y,n)=>repeat(n,i=>pine(x+i*21,y,0.44+(i*17%11)*.064));
+ const block=(x,y,w,h,color,side,roof=false)=>{
+  const n=Math.floor(w/18),ww=(w-10)/n;
+  return at(x,y-h,rect(0,0,w,h,color)+rect(w,0,w*.35,h,side)+
+    (roof?path(`M-5 0 13-27H${w+16}L${w+5} 0Z`,'#ff8154')+path(`M${w} 0l16-27 21 27Z`,'#c45344'):
+     rect(0,-6,w*1.35,8,'#fff6dc')+rect(8,-16,w*.45,10,color)+rect(8+w*.45,-16,10,10,side))+
+    repeat(Math.floor((h-7)/23),i=>rect(w,10+i*23,w*.35,12,'#15455f55')+
+     repeat(n,j=>rect(6+j*ww,10+i*23,ww-5,13,(i*7+j*3)%11===1?'#fff0ae':'#15536d88',1)))+
+    (roof?'':path(`M0 0H${w}V${h*.2}L0 ${h*.56}Z`,'#ffffff25')));
+ };
+ const skyline=[
+ [555,58,134],[650,82,197],[752,66,119],[807,83,262],[932,68,185],[1002,78,319],[1130,75,225],[1235,66,146],[1345,95,291],[1510,81,197],
+ [622,60,78],[713,75,129],[850,60,166],[954,68,105],[1083,92,181],[1248,84,108],[1439,76,151]
+ ].map(([x,w,h],i)=>block(x,i<10?545:578,w,h,...[['#ffd49a','#de8466'],['#80ccc5','#34879c'],['#fff3d4','#eb906b'],['#58b1be','#306d91']][i%4],i>=10)).join('');
+ const hall=at(1131,427,`<path fill="#145367" d="M-6 0Q-5-51 38-64Q81-51 82 0Z"/><path fill="#20a497" d="M-6 0Q-5-51 38-64Q17-34 25 0Z"/><path stroke="#194964" stroke-width="4" d="M38-61V-102"/><path fill="#ff6845" d="M38-102l39 10-39 10Z"/>
+ ${rect(0,0,76,149,'#fff4cf')}${rect(63,0,16,149,'#f1b079')}${rect(-6,-5,90,10,'#ffc460')}
+ <circle cx="32" cy="37" r="22" fill="#fffbed" stroke="#226076" stroke-width="6"/><path d="M32 22V37L44 43" fill="none" stroke="#16445d" stroke-width="4"/>
+ ${rect(-46,90,166,64,'#ffd28d')}${repeat(6,i=>rect(-37+i*26,100,18,55,'#1c556b',8))}${path('M-54 92 34 60 128 92Z','#fa6947')}`);
+ const tower=x=>at(x,0,`<path d="M-15 695 -10 490H10L15 695" fill="#d64c38"/><path d="M-15 695 -10 490H1V695" fill="#ff8751"/>${rect(-14,487,28,8,'#ffb361')}`);
+ const boat=`<path d="M-54 0H51L31 17H-31Z" fill="#154361"/><path d="M-50 0H48L41 6H-42Z" fill="#f35f48"/><path d="M0-94 -43-6H0Z" fill="#fffbe7"/><path d="M5-75 42-9H5Z" fill="#ffb346"/><path d="M0-98 -22-92 0-88Z" fill="#ff6849"/>${rect(-50,22,93,4,'#e1fff2',2)}`;
+ $('#harbour').innerHTML=`<defs>
+ <linearGradient id="baySky" x2="0" y2="1"><stop stop-color="#57c5e0"/><stop offset=".47" stop-color="#ffe2a8"/><stop offset="1" stop-color="#ffad71"/></linearGradient>
+ <linearGradient id="bayWater" x2=".22" y2="1"><stop stop-color="#82dfca"/><stop offset="1" stop-color="#1983a6"/></linearGradient></defs>
+ ${rect(0,0,1600,900,'url(#baySky)')}
+ <circle cx="1235" cy="242" r="190" fill="#fffcc534"/><circle cx="1235" cy="242" r="139" fill="#fff4bc"/>
+ <g class="bayCloud" fill="#ffffec" opacity=".8">${[[500,170],[883,280],[1335,133],[1440,260]].map(([x,y])=>at(x,y,`<path d="M0 0Q9-26 56-23C80-86 146-68 166-24Q217-28 228 0Z"/>`)).join('')}</g>
+ ${path('M0 520 520 382 670 430 885 256 990 352 1150 400 1450 235 1670 380V630H0Z','#93c4bb')}
+ ${path('M885 256 794 410 990 352ZM1450 235 1366 407 1640 367Z','#7ab4b4')}
+ ${path('M0 610 633 405 786 470 950 384 1220 490 1380 393 1610 340V618Z','#55a99e')}
+ ${repeat(26,i=>rect(535+42*i,398+(i*79%130),38,200,'#40889d66'))}
+ ${row(520,536,54)}${skyline}${hall}${row(505,587,33)}${row(1232,584,19)}
+ ${rect(0,575,1600,20,'#125865')}${rect(0,575,1600,6,'#ffe9b0')}${rect(0,595,1600,305,'url(#bayWater)')}
+ ${repeat(100,i=>rect(450+i*397%1150,600+i*61%294,18+i*47%95,2+i%4,i%3?'#fffcdc61':'#08789437',3))}
+ <g stroke="#ef623c" fill="none"><path stroke-width="6" d="M744 618Q918 592 965 497Q1185 711 1405 497Q1565 620 1670 616"/>
+ ${repeat(21,i=>`<path stroke-width="3" d="M${985+i*20} ${604-107*Math.pow((i-10)/11,2)}V630"/>`)}</g>
+ ${tower(965)}${tower(1405)}${rect(690,624,910,16,'#194d61')}${rect(690,619,910,7,'#ff995d')}
+ <g class="bayTrain">${repeat(3,i=>at(800+81*i,599,rect(0,0,79,20,'#fff3cc',6)+rect(0,13,79,6,'#fe703d')+repeat(5,j=>rect(6+j*14,3,10,8,'#22637a',2))))}</g>
+ <g class="baySail">${at(1150,772,boat)}</g>
+ ${at(777,96,`<g class="bayBalloon"><path d="M-22 96 -11 138H11L22 96" stroke="#714237" stroke-width="3" fill="none"/><path fill="#ff6245" d="M-20 110C-156-41 156-41 20 110Z"/><path fill="#fff0b6" d="M-13 110C-85-41 85-41 13 110Z"/><path fill="#ff9047" d="M-5 110C-32-41 32-41 5 110Z"/>${rect(-13,133,26,17,'#995039',4)}</g>`)}
+ <path stroke="#1c596c" stroke-width="4" fill="none" stroke-linecap="round" d="M908 146q16-2 23 10q8-14 25-16m15-32q9-2 16 6q6-10 15-11m269 128q14 0 18 8q6-11 20-13"/>
+ ${path('M0 585 680 585 1030 900H0ZM1250 900 1600 725V900Z','#298976')}${row(560,735,13)}${row(1362,880,14)}
+ ${pine(1580,850,3.8)}${pine(1488,916,3.1)}${pine(1390,949,2.1)}${pine(884,900,2.6)}${pine(792,908,3.7)}
+ ${path('M0 685 731 747 1030 900H0ZM1260 900 1600 838V900Z','#135363')}`;
+}
+function previewCity(){
+ const state=newState();
+ state.cityLevel=4;state.mapSeed=246;state.cityName='Ribera';state.day=state.clock=11;state.money=37400;state.tutorialDone=true;state.tutorialStep=6;state.adviceSeen=['townhall','heavy_industry','research'];state.postcards=['keys','market','freight','school'];
+ state.unlockAt=Object.fromEntries(Object.keys(DEF).filter(k=>DEF[k].unlock<=4).map(k=>[k,8]));
+ state.river.fill(false);
+ for(let z=0;z<H;z++)for(let dx=0;dx<2;dx++)state.river[idx(9+Math.round(1.3*Math.sin(z*.25))+dx,z)]=true;
+ for(let z=12;z<=22;z++)for(let x=12;x<=24;x++)state.landUnlocked[idx(x,z)]=true;
+ const put=(x,z,type,level=1,rot=0,occ=0)=>{
+  const anchor=idx(x,z),{w,h}=footprint(type,rot,level),b={anchor,w,h,level,type,rot,occ,fire:0,palette:(x+z*2)%3,cells:[],yardTree:type==='residential'&&(x+z)%4===0};
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   const k=idx(x+i,z+j);
+   if(state.grid[k]||state.river[k])throw Error('Parcela ocupada '+x+','+z);
+   b.cells.push(k);
+  }
+  for(const k of b.cells)state.grid[k]=b;
+ };
+ for(const z of [13,17,21])for(let x=13;x<=23;x++)if(!state.grid[idx(x,z)])put(x,z,'road',z===17?3:2);
+ for(const x of [13,16,20,23])for(let z=14;z<=20;z++)if(z!==17)put(x,z,'road',2);
+ put(14,14,'park',3);put(21,19,'park',3);put(17,19,'park',3);
+ put(21,14,'coal',4);put(22,15,'heavy_industry',2);put(21,16,'water',4);put(23,12,'water',4);
+ put(15,16,'school',2);put(19,16,'clinic',2);put(22,18,'fire',1);put(17,14,'library',1);put(14,20,'police',1);
+ put(19,20,'theater',1);put(24,16,'light_industry',1);put(12,17,'water',3);
+ for(const [x,z,r] of [[14,16,0],[19,14,2],[17,18,2],[18,18,2],[19,18,2],[15,18,2],[21,18,2],[18,14,2],[15,20,0]])put(x,z,'commercial',2,r);
+ for(const [x,z,r,l] of [[14,18,2,2],[14,19,3,1],[15,19,1,3],[19,19,1,3],[21,15,3,2],[15,12,0,3],[16,12,0,4],[17,12,0,4],[18,12,0,4],[19,12,0,3],[20,12,0,3],[12,14,1,2],[12,15,1,1],[12,16,1,2],[12,18,1,2],[12,19,1,1],[12,20,1,2],[14,22,2,1],[15,22,2,2],[16,22,2,2],[17,22,2,2],[18,22,2,1],[19,22,2,1],[20,22,2,2],[21,22,2,2],[22,22,2,1]])put(x,z,'residential',l,r,Math.floor(DEF.residential.cap[l]*.82));
+ S=state;syncTownhall();calc();return citySnapshot();
+}
+
+function refreshWelcome(){
+ const saved=demoRead()?.state;
+ $('#bayStart').textContent=saved?'Continuar mi ciudad':'Fundar mi ciudad';
+ $('#bayCopy').textContent=saved?`${saved.cityName||'Mi ciudad'} · Nivel ${saved.cityLevel} · ${euro(saved.money)} · ${saved.postcards?.length||0} de 8 postales`:'Traza las calles, recibe a tus primeros vecinos y colecciona ocho postales de tu ciudad.';
+ document.body.classList.toggle('inRibera',showcase);
+}
+async function enterCity(sample){
+ void startMusic();
+ showcase=sample;startAfterRotate=false;
+ document.body.classList.toggle('inRibera',sample);
+ $('#startScreen').hidden=true;
+ Object.assign(cam,{yaw:-.78,pitch:.72,dist:sample?18:14.2,target:[0,0,0]});
+ if(!sample){await resumePlayer();return;}
+ try{
+  if(!showcaseSave)showcaseSave={version:0,state:previewCity()};
+  await openPlayer({username:'Visita libre'});
+  if(!S.gameOver&&S.money>=0){
+   startAfterRotate=document.body.classList.contains('mobile-portrait');
+   runningSpeed=startAfterRotate?0:1;
+   $$('.speed').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===runningSpeed));
+   markActivity();wakeRender();
+   if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    cam.yaw=-1.13;cam.dist=22;
+    flyCamera({yaw:-.78,pitch:.68,dist:17.2,target:[0,0,0]},1400);
+   }
+   showNotice('Ribera · Prueba lo que quieras. Vuelve con Inicio.');
+  }
+ }catch(e){
+  console.error(e);showcaseSave=null;showcase=false;cloudReady=false;
+  $('#startScreen').hidden=false;refreshWelcome();$('#bayCopy').textContent='No se ha podido abrir Ribera. Tu partida sigue disponible.';
+ }
+}
+async function backToHome(){
+ runningSpeed=0;simulationClock=0;
+ if(!await saveCity())return;
+ cloudReady=false;
+ if(MOBILE)mobileClosePanels();
+ if(buildDrawerOpen)$('#buildDrawerTab').click();
+ if(analysisDrawer)toggleAnalysis(analysisDrawer);
+ if(walk)endVisit();
+ closePopup();cancelAction();
+ $('#printToast').hidden=true;
+ if(showcase&&S.gameOver)showcaseSave=null;
+ showcase=false;refreshWelcome();
+ $('#emergencyScreen').hidden=true;$('#startScreen').hidden=false;access.hidden=true;$('.app').inert=true;renderCityGuide();
+ $('#startPlay').focus();
+}
+drawHarbour();refreshWelcome();
+$('#startPlay').addEventListener('click',()=>enterCity(false));
+$('#exploreRibera').addEventListener('click',()=>enterCity(true));
+$('#mainMenuBtn').addEventListener('click',backToHome);
 $('#endCity').addEventListener('click',()=>{if(S.debug||S.money>=0)return;S.gameOver=true;runningSpeed=0;renderEmergency();void saveCity();});
-$('#restartCity').addEventListener('click',()=>{$('#resetBtn').click();renderEmergency();});
+$('#restartCity').addEventListener('click',()=>{if(showcase){void backToHome();return;}$('#resetBtn').click();renderEmergency();});
 refreshTopIcons();
 if(MOBILE)initMobile();
 

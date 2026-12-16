@@ -17,7 +17,7 @@ function harness(mobile=true,width=390,height=844){
  const eventBus=node();const window={innerWidth:width,innerHeight:height,addEventListener:eventBus.addEventListener,emit:eventBus.emit,matchMedia:q=>({matches:mobile&&q.includes('pointer: coarse')})};
  const memory=new Map();const localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
  const ctx={localStorage,window,document,navigator:{userAgent:mobile?'Mozilla/5.0 iPhone':'Windows NT',maxTouchPoints:mobile?5:0},console,Math,performance:{now:()=>1000},requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},fetch:()=>new Promise(()=>{}),AbortSignal,Float32Array,Uint16Array,devicePixelRatio:3,testGame:{}};
- const expose=`Object.assign(testGame,{newState,setState:x=>S=x,getState:()=>S,calc,advance,idx,build,citySnapshot,restoreCity,uniqueBuildings,renderUI,checkMilestones,perClockHour,loanTerms,sceneryGeometryKey,ensureRoadTopology,demoRead,render3D,earnPostcards,treasuryForecast,demoWrite,clockHours});})();`;
+ const expose=`Object.assign(testGame,{connectedLots,enterCity,backToHome,speedNow:()=>runningSpeed,saveCity,newState,setState:x=>S=x,getState:()=>S,calc,advance,idx,build,citySnapshot,restoreCity,uniqueBuildings,renderUI,checkMilestones,perClockHour,loanTerms,sceneryGeometryKey,ensureRoadTopology,demoRead,render3D,earnPostcards,treasuryForecast,demoWrite,clockHours});})();`;
  vm.createContext(ctx);vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\}\)\(\);\s*$/,expose),ctx);
  const g=ctx.testGame,s=g.getState();return {g,s,nodes,document,window,localStorage};
 }
@@ -110,3 +110,41 @@ test('Reject a stale write after another tab has saved',()=>{
  s.money=20;assert.throws(()=>g.demoWrite({version:1,state:g.citySnapshot()}),/Otra pestaña/);
  assert.equal(g.demoRead().state.money,15000);
 });
+
+test('The harbour is drawn and connected plots update after building',()=>{
+ const {g,s,nodes}=harness(false,1280,720);
+ assert.match(nodes.get('#harbour').innerHTML,/bayTrain/);
+ assert.equal(nodes.get('#bayStart').textContent,'Fundar mi ciudad');
+ s.river.fill(false);s.tool='residential';g.render3D();
+ const lots=g.connectedLots();assert(lots.length>0);assert.strictEqual(g.connectedLots(),lots);
+ const cell=lots[0].c;g.build(cell,'residential');g.render3D();
+ assert.equal(s.grid[cell].type,'residential');assert(!g.connectedLots().some(p=>p.c===cell));
+});
+;(async()=>{
+for (const mobile of [false,true]){
+ const {g,s,nodes,localStorage,window}=harness(mobile,mobile?390:1440,mobile?844:900);
+ s.cityName='Mi partida';s.money=11377;
+ g.demoWrite({version:1,state:g.citySnapshot()});
+ const original=localStorage.getItem('dgcity-demo-city');
+ await g.enterCity(true);
+ const town=g.getState();
+ assert.equal(town.cityName,'Ribera');assert.equal(town.cityLevel,4);assert(town.pop>750);
+ assert(town.waterCap>town.waterUse&&town.powerCap>town.powerUse&&town.balance>0);
+ if(mobile){
+  assert.equal(g.speedNow(),0);
+  window.innerWidth=844;window.innerHeight=390;window.emit('resize');
+ }
+ assert.equal(g.speedNow(),1);
+ assert.match(nodes.get('#assignment').innerHTML,/Ciudad de ideas/);
+ town.money=31111;
+ await g.saveCity();await g.backToHome();
+ assert.equal(localStorage.getItem('dgcity-demo-city'),original);
+ await g.enterCity(false);assert.equal(g.getState().cityName,'Mi partida');assert.equal(g.getState().money,11377);
+ await g.backToHome();await g.enterCity(true);assert.equal(g.getState().money,31111);
+ if(!mobile){
+  nodes.get('#quick-residential').click();assert.equal(g.getState().tool,'residential');
+  nodes.get('#quick-residential').click();assert.equal(g.getState().tool,'inspect');
+ }
+ console.log('PASS Ribera stays isolated from the saved game',mobile?'mobile':'desktop');
+}
+})().catch(error=>{console.error(error);process.exitCode=1;});
