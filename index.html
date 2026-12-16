@@ -1009,7 +1009,7 @@ for(const [type,d] of Object.entries(DEF)){
  d.max={road:8,residential:8,commercial:6,park:8,water:5,coal:5,school:5,clinic:4,library:4,police:5,recycling:7,wastewater:5,fire:5,solar:6,office:6,transit:4,university:4,hospital:4,nuclear:3,research:4,prison:3}[type];
  const tuning={residential:{price:700},commercial:{price:1500},water:{price:1800,upkeep:3},coal:{price:5000,jobs:48,upkeep:8,pollution:12},school:{price:4500,coverage:400},clinic:{price:6000,coverage:600},police:{coverage:1000},fire:{coverage:1200},wastewater:{price:14000,waterCap:180,pollutionReduce:8,upkeep:14},solar:{price:9000,powerCap:44.8},office:{price:18000},university:{price:32000,coverage:4200},hospital:{price:38000,coverage:7500},research:{price:12000},nuclear:{price:75000}};
  for(const [k,v] of Object.entries(tuning[type]||{})){if(Array.isArray(d[k]))d[k][1]=v;else d[k]=v;}
- if(type==='office'){d.price=18000;d.jobs[1]=85;d.income[1]=145;d.upkeep[1]=16;}
+ if(type==='office'){d.price=20000;d.jobs[1]=85;d.income[1]=145;d.upkeep[1]=16;}
  if(type==='nuclear'){d.powerCap[1]=1400;d.upkeep[1]=110;}
  for(const k of ['cap','jobs','income','powerCap','waterCap','coverage','power','water','upkeep','pollution','pollutionReduce','happiness','trafficRelief','service','research']){
   if(!d[k]||type==='road')continue;
@@ -1028,6 +1028,8 @@ DEF.water.waterCap=DEF.water.waterCap.map(n=>Math.round(n*110)/100);
 DEF.recycling.pollutionReduce=DEF.recycling.pollutionReduce.map(n=>Math.round(n*40)/100);
 DEF.recycling.power=DEF.recycling.power.map(n=>Math.round(n*60)/100);
 DEF.commercial.jobs=DEF.commercial.jobs.map(n=>Math.round(n*1.35));
+// Offices earn the same per worker at every level (≈1,55 €/h per job, a bit above commerce), so upgrading never dilutes them.
+DEF.office.income=DEF.office.jobs.map(n=>Math.round(n*1.55*100)/100);
 DEF.residential.cap=[0,18,30,52,90,160,280,480,800];
 DEF.residential.power=DEF.residential.cap.map(n=>Math.round(n/6*100)/100);
 DEF.residential.water=DEF.residential.cap.map(n=>Math.round(n/9*100)/100);
@@ -1875,7 +1877,7 @@ function computeTraffic(buildings,comp){
     const roads=roadAccessCells(b); if(!roads.length)continue;
     addRoads(maps.allBuilt,c,roads);
     if(isHome(b))addRoads(maps.residential,c,roads);
-    if((DEF[b.type].jobs?.[b.level]||0)>0&&!isHome(b))addRoads(maps.jobs,c,roads);
+    if((DEF[b.type].jobs?.[b.level]||0)>0&&!isHome(b)&&(b.workers||0)>0)addRoads(maps.jobs,c,roads);
     if(["commercial","office"].includes(b.type))addRoads(maps.commercial,c,roads);
     if(["school","library","university"].includes(b.type))addRoads(maps.education,c,roads);
     if(["clinic","hospital"].includes(b.type))addRoads(maps.health,c,roads);
@@ -1893,7 +1895,8 @@ function computeTraffic(buildings,comp){
     amount*=municipalTrafficFactor(b);
     const c=buildingComponent(b,comp),src=roadAccessCells(b); if(c<0||!src.length)return;
     const targets=targetMap[c]; if(!targets||!targets.size)return;
-    for(let part=0;part<4;part++)addLoad(shortestRoadPath(src,targets,loads),amount/4);
+    // Trips always start from where the building is now (its anchor), so moving it re-routes its cars at once.
+    for(let part=0;part<4;part++)addLoad(shortestRoadPath(src,targets,loads),amount/4,null,b.anchor);
   }
   function sampleTargets(set,count){
     if(!set||!set.size)return[];const a=[...set].sort((x,y)=>x-y),out=[];
@@ -2403,11 +2406,23 @@ function calc(){
      const supply=Math.min(powerRatio,waterRatio);
      b.currentIncome=commercialRevenue(d.income[l],b.workers,workerCap,supply,environment)*goodsFactor(b);
      b.incomeBreakdown={base:d.income[l],staffBase:d.income[l]*workerRatio,workerRatio,supply,environment,goods:goodsFactor(b),reasons};
+    }else if(b.type==='office'){
+     // Offices follow the commerce model: one clear main factor (education) and small city penalties that add up, with a floor.
+     const reasons=[];
+     const penalize=(label,v)=>{if(v>0)reasons.push({label,penalty:v});};
+     penalize('Salud',healthPenalty?Math.max(0,50-health)*.002:0);
+     penalize('Seguridad',securityPenalty?Math.max(0,45-security)*.003:0);
+     penalize('Satisfacción',Math.max(0,55-happiness)*.003);
+     penalize('Congestión',Math.max(0,S.avgTraffic-50)*.003);
+     penalize('Robos activos',S.crimeDays>0?.12*(ordinanceIs('security')?.7:1):0);
+     const environment=clamp(1-reasons.reduce((a,r)=>a+r.penalty,0),.65,1);
+     const supply=Math.min(powerRatio,waterRatio),eduFactor=clamp(.6+.4*(education-40)/50,.6,1),university=1+universityBoost;
+     b.currentIncome=commercialRevenue(d.income[l],b.workers,workerCap,supply,environment)*goodsFactor(b)*eduFactor*university;
+     b.incomeBreakdown={base:d.income[l],staffBase:d.income[l]*workerRatio,workerRatio,supply,environment,goods:goodsFactor(b),education:eduFactor,university,reasons};
     }else if(isIndustry(b)){b.currentIncome=d.income[l]*b.industryEfficiency*b.salesFactor;
     }else{
      const effectiveEducation=eduPenalty?education:Math.max(50,education);
      let eff=workerRatio*powerRatio*waterRatio*(.55+effectiveEducation/220)*healthFactor*securityFactor*eduServiceFactor;
-     if(b.type==='office')eff*=goodsFactor(b)*clamp((effectiveEducation-20)/60,.08,1.05)*(.55+happiness/135)*(1+universityBoost);
      if(S.crimeDays>0)eff*=1-.24*(ordinanceIs('security')?.7:1);
      eff*=clamp(1-S.avgTraffic/170,.45,1);b.currentIncome=(d.income[l]||0)*eff;
     }
@@ -3108,7 +3123,7 @@ function incomeDetails(b){
  const q=b.incomeBreakdown;if(!q)return '';
  const pct=v=>(v*100).toLocaleString('es-ES',{maximumFractionDigits:1})+'%';
  const details=q.reasons.length?q.reasons.map(r=>`${r.label}: −${pct(r.penalty)}`).join(' · '):'Sin penalizaciones urbanas';
- return `<div class="incomeDetails"><b>Cómo se calcula el ingreso</b><br>${hourly(q.base)} × ${pct(q.workerRatio)} de plantilla = ${hourly(q.staffBase)}<br>Suministros: ${pct(q.supply)} · Mercancías: ${pct(q.goods??1)} · Entorno: ${pct(q.environment)}<br>${q.flood?'Inundación: × '+pct(q.flood)+' · ':''}${details}${q.reasons.length?' (reducción conjunta máxima: 35%)':''}<br><b>Bruto: ${hourly(b.currentIncome)} · mantenimiento: ${hourly(buildingDef(b).upkeep[b.level])}</b></div>`;
+ return `<div class="incomeDetails"><b>Cómo se calcula el ingreso</b><br>${hourly(q.base)} × ${pct(q.workerRatio)} de plantilla = ${hourly(q.staffBase)}<br>Suministros: ${pct(q.supply)} · Mercancías: ${pct(q.goods??1)} · Entorno: ${pct(q.environment)}${q.education!=null?' · Formación: '+pct(q.education):''}${q.university>1?' · Universidad: +'+pct(q.university-1):''}<br>${q.flood?'Inundación: × '+pct(q.flood)+' · ':''}${details}${q.reasons.length?' (reducción conjunta máxima: 35%)':''}<br><b>Bruto: ${hourly(b.currentIncome)} · mantenimiento: ${hourly(buildingDef(b).upkeep[b.level])}</b></div>`;
 }
 function openPopup(i){
   if(S.grid[i])debugLastSelected=S.grid[i];
@@ -4931,7 +4946,7 @@ function updateCars(dt,buildings=uniqueBuildings()){
  const routes=trafficRoutes.filter(r=>r.path.length>1&&r.path.every(i=>S.grid[i]?.type==='road')),routeDemand=routes.reduce((a,r)=>a+r.amount,0);
  const boost=debugTools.traffic*(S.carBoost||1)*(S.epidemic?.5:1),target=Math.min(72*boost,Math.floor(Math.min(S.pop/16,Math.sqrt(Math.max(0,routeDemand))*2.6)*boost));
  const freightKeys=new Set(goodsRoutes.map(r=>r.source+':'+r.target));
- cars=cars.filter(c=>{const keep=c.path.every(i=>S.grid[i]?.type==='road')&&(c.kind!=='freight'||freightKeys.has(c.source+':'+c.target));if(!keep)vanishCar(c);return keep;});
+ cars=cars.filter(c=>{const keep=c.path.every(i=>S.grid[i]?.type==='road')&&(c.kind!=='freight'||freightKeys.has(c.source+':'+c.target))&&(c.kind==='freight'||c.source==null||S.grid[c.source]?.anchor===c.source);if(!keep)vanishCar(c);return keep;});
  if(cars.length>target){cars.slice(target).forEach(vanishCar);cars.length=target;}
  for(const c of [...cars,...serviceCars]){if(c.path.length>1&&!c.pending)put(c,carPose(c));const j=c.junctionHeld;if(j&&c.path[j.step]===j.cell&&c.t<j.step+.7)junctionOwners.set(j.cell,c);else c.junctionHeld=null;}
  if(routes.length&&cars.length<target){
