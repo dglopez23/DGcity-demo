@@ -632,6 +632,7 @@ body:not(.mobile-mode) .app .top #cityIdentity{max-width:36vw}
 @media(max-width:700px){body:not(.mobile-mode) #titleLevel #cityLevelName{display:none}}
 #nextGoals .dual-progress{grid-template-columns:1fr;gap:8px}
 #nextGoals:empty{display:none!important}
+#epidemicBadge{position:fixed;z-index:12;left:50%;transform:translateX(-50%);top:calc(var(--header-height,64px) + var(--hud-height,54px) + 14px);border:0;border-radius:20px;padding:6px 14px;font:800 12px/1.2 system-ui;color:#fff;background:#6a2a9c;box-shadow:0 6px 18px #2a0b4466;cursor:pointer;animation:epidemicPulse 2.4s ease-in-out infinite}#epidemicBadge[hidden]{display:none}@keyframes epidemicPulse{50%{background:#8a3ccc}}.mobile-mode #epidemicBadge{top:calc(var(--header-height,42px) + var(--hud-height,100px) + 6px);font-size:10px;padding:4px 10px}@media(prefers-reduced-motion:reduce){#epidemicBadge{animation:none}}
 /* No quick-build bar and no permanent assignment card: the assignment lives in Datos > Plan. */
 body #quickDock,body .mobile-mode #touchDock #quickDock,.mobile-mode:not(.visiting) #touchDock #quickDock,body #assignment{display:none!important}
 /* Ayuntamiento: the heading stays on top with an opaque background, so ordinance cards never show through it. */
@@ -770,6 +771,7 @@ body #quickDock,body .mobile-mode #touchDock #quickDock,.mobile-mode:not(.visiti
 
   <nav id="quickDock" aria-label="Construcción rápida"></nav>
   <button type="button" id="assignment" title="Ver objetivos y recompensas"></button>
+  <button type="button" id="epidemicBadge" hidden title="Ver servicios sanitarios"></button>
   <button type="button" id="printToast" hidden aria-live="polite"></button>
   <div class="main">
     <div>
@@ -2254,6 +2256,7 @@ function localServices(homes,buildings,pollution,powerRatio=1,waterRatio=1){
  return result;
 }
 function calc(){
+  const epiLoss=epidemicWorkLoss();
   calculationCache={buildings:[...new Set(S.grid.filter(Boolean))],operational:new Map()};
   calculationCache.topology=ensureRoadTopology();activeRoadAccessCache=calculationCache.topology.access;
   try{
@@ -2351,6 +2354,7 @@ function calc(){
      if(S.crimeDays>0)eff*=1-.24*(ordinanceIs('security')?.7:1);
      eff*=clamp(1-S.avgTraffic/170,.45,1);b.currentIncome=(d.income[l]||0)*eff;
     }
+    if(epiLoss){b.currentIncome*=1-epiLoss;if(b.incomeBreakdown)b.incomeBreakdown.epidemic=1-epiLoss;}
     if(isFlooding()&&!isIndustry(b)){b.currentIncome*=.8;if(b.incomeBreakdown)b.incomeBreakdown.flood=.8;}cityIncome+=b.currentIncome;if(isIndustry(b))industrialIncome+=b.currentIncome;
   }
   const taxCompliance=clamp(1-Math.max(0,S.tax-14)*.025,.65,1);
@@ -2436,10 +2440,11 @@ function advance(hours){
     const localAttr=clamp(globalAttr+(b.localSatisfaction-S.happiness)*1.15,0,100);
     const pull=Math.max(0,localAttr-45),push=Math.max(0,55-localAttr);
     let flow=(vacancy*pull/950 - occ*push/1150)*hours;
-    if(occ<.5&&vacancy>0&&localAttr>52)flow=Math.max(flow,Math.min(vacancy*.025,1.1)*hours);
+    if(S.epidemic&&flow>0)flow=0; // nobody moves in during an outbreak
+    if(!S.epidemic&&occ<.5&&vacancy>0&&localAttr>52)flow=Math.max(flow,Math.min(vacancy*.025,1.1)*hours);
     b.occ=clamp(occ+(flow>0?flow*welcome:flow),0,cap);
   }
-  if(S.diseaseDays>0)S.diseaseDays=Math.max(0,S.diseaseDays-hours);if(S.crimeDays>0)S.crimeDays=Math.max(0,S.crimeDays-hours);
+  if(S.diseaseDays>0&&!S.epidemic)S.diseaseDays=Math.max(0,S.diseaseDays-hours);if(S.crimeDays>0)S.crimeDays=Math.max(0,S.crimeDays-hours);
   calc();const debtPayment=S.debug?0:Math.min(S.loan?.remaining||0,loanHourly()*hours);
   changeMoney(S.operatingBalance*hours-debtPayment);
   if(S.loan&&!S.debug){S.loan.remaining=Math.max(0,S.loan.remaining-debtPayment);if(S.loan.remaining<.001){S.loan=null;addEvent('Préstamo devuelto por completo.','good');}}
@@ -2451,7 +2456,8 @@ function advance(hours){
     });
   S.researchPoints=0;S.day+=hours;advanceWeather();
   const diseaseRisk=(penaltyActive("clinic")?(.00035+Math.max(0,45-S.health)/45*.0045+Math.max(0,100-S.health)*.00008+S.pollution*.000015):0)*hours;
-  if(Math.random()<diseaseRisk&&S.diseaseDays<=0&&S.pop>25){S.diseaseDays=14;let deaths=0;for(const b of uniqueBuildings())if(isHome(b)&&b.occ>0&&operational(b.anchor)){const severity=.006+(1-(b.localServices?.health??S.health)/100)*.045+Math.random()*.01;const lost=b.occ*severity;b.occ=Math.max(0,b.occ-lost);deaths+=lost;}S.alerts++;addEvent(`Brote epidémico: ${Math.max(1,Math.round(deaths))} habitantes mueren o abandonan la ciudad. La cobertura sanitaria influye en la gravedad.`,"bad");}
+  if(Math.random()<diseaseRisk&&!S.epidemic&&S.diseaseDays<=0&&S.pop>25)startEpidemic();
+  advanceEpidemic(hours);
   const crimeRisk=(penaltyActive("police")?(.00045+Math.max(0,43-S.security)/43*.006+Math.max(0,100-S.security)*.00012+Math.max(0,45-S.happiness)*.00005):0)*hours;
   if(Math.random()<crimeRisk&&S.crimeDays<=0&&S.pop>20){S.crimeDays=10;const loss=Math.min(Math.max(0,S.money)*.06,180+S.pop*.7)*(1+Math.max(0,100-S.security)*.005)*(ordinanceIs('security')?.7:1);if(!S.debug)S.money=Math.max(0,S.money-loss);S.alerts++;addEvent(`Oleada de robos: pérdidas de ${euro(loss)}. Una cobertura policial baja aumenta el impacto.`,"bad");}
   const fireActive=penaltyActive('fire');
@@ -2558,6 +2564,50 @@ function checkMilestones(){
  celebrateMilestone(m,reward);
 }
 function debugMilestone(){if(!S.debug)return false;const m=MILESTONES.find(m=>!(S.milestones||[]).includes(m.key))||MILESTONES[0];celebrateMilestone(m,milestoneReward(m));return true;}
+// ---------- Epidemics ----------
+// An outbreak starts in one or two homes (most likely where health cover is poor) and spreads to nearby homes
+// without good cover. It lasts 2-4 clock days: infected homes lose residents little by little, shops and industry
+// lose workers, nobody moves in, ambulances head to the sick homes and the streets empty.
+const EPIDEMIC_DAY=24*ECON_HOURS_PER_CLOCK_HOUR;
+function homeHealth(b){return clamp((b.localServices?.health??S.health)/100,0,1);}
+function epidemicHomes(){return S.epidemic?Object.keys(S.epidemic.homes).map(Number).map(a=>S.grid[a]).filter(b=>b&&isHome(b)):[];}
+function startEpidemic(forced=false){
+ const homes=uniqueBuildings().filter(b=>isHome(b)&&b.occ>0&&operational(b.anchor));if(!homes.length)return;
+ const weight=b=>.05+Math.pow(1-homeHealth(b),2),seeds=[];
+ for(let n=0;n<(homes.length>8?2:1);n++){const pool=homes.filter(b=>!seeds.includes(b)),total=pool.reduce((a,b)=>a+weight(b),0);let r=Math.random()*total;for(const b of pool){r-=weight(b);if(r<=0){seeds.push(b);break;}}}
+ const dur=EPIDEMIC_DAY*(2+2*clamp(1-S.health/100,0,1));
+ S.epidemic={start:S.day,dur,homes:{},done:[],lost:0};
+ for(const b of seeds)S.epidemic.homes[b.anchor]=EPIDEMIC_DAY*(.6+Math.random()*.4);
+ S.diseaseDays=dur;S.alerts++;serviceRoadKey='';
+ addEvent(`Salud · ${forced?'(Debug) ':''}Brote epidémico declarado. Se extenderá por los barrios con poca cobertura sanitaria.`,'bad');
+}
+function advanceEpidemic(hours){
+ const E=S.epidemic;if(!E)return;
+ const homes=new Map(uniqueBuildings().filter(isHome).map(b=>[b.anchor,b])),young=S.day-E.start<E.dur*.7;
+ for(const key of Object.keys(E.homes)){
+  const b=homes.get(+key);if(!b){delete E.homes[key];continue;}
+  const weak=Math.pow(1-homeHealth(b),1.5),lost=Math.min(b.occ||0,(b.occ||0)*weak*.0014*hours);b.occ=(b.occ||0)-lost;E.lost+=lost;
+  if(young){const p=coord(b.anchor);for(const n of homes.values()){
+   if(n===b||E.homes[n.anchor]!=null||E.done.includes(n.anchor)||!(n.occ>0))continue;const q=coord(n.anchor);if(Math.abs(p.x-q.x)+Math.abs(p.z-q.z)>3)continue;
+   if(Math.random()<Math.pow(1-homeHealth(n),1.5)*.02*hours){E.homes[n.anchor]=EPIDEMIC_DAY*(.6+Math.random()*.5);serviceRoadKey='';}}}
+  E.homes[key]-=hours;if(E.homes[key]<=0){delete E.homes[key];E.done.push(+key);serviceRoadKey='';}
+ }
+ S.diseaseDays=Math.max(0,E.start+E.dur-S.day);
+ if(S.diseaseDays<=0||!Object.keys(E.homes).length){
+  const lost=Math.round(E.lost);S.epidemic=null;S.diseaseDays=0;serviceRoadKey='';
+  addEvent(lost>0?`Salud · Fin del brote: ${lost} vecinos han muerto o se han ido.`:'Salud · Fin del brote, sin víctimas: la cobertura sanitaria lo ha contenido.',lost>0?'bad':'good');
+ }
+}
+// Share of the city's work lost to sick workers: 5% at least, up to 20% with a fifth of the population ill.
+function epidemicWorkLoss(){
+ if(!S.epidemic)return 0;let sick=0;for(const a of Object.keys(S.epidemic.homes))sick+=S.grid[+a]?.occ||0;
+ return .05+.15*clamp(sick/Math.max(1,S.pop)*5,0,1);
+}
+function epidemicBadgeText(){
+ const E=S.epidemic;if(!E)return '';const day=Math.min(Math.ceil(E.dur/EPIDEMIC_DAY),Math.floor((S.day-E.start)/EPIDEMIC_DAY)+1);
+ return `Epidemia · día ${day} de ${Math.ceil(E.dur/EPIDEMIC_DAY)} · ${Object.keys(E.homes).length} viviendas afectadas`;
+}
+function renderEpidemicBadge(){const el=$('#epidemicBadge');if(!el)return;const t=epidemicBadgeText();el.hidden=!t;if(t&&el.textContent!==t)el.textContent=t;}
 function fireProbability(hours){if(!penaltyActive('fire'))return 0;const cover=clamp(S.fireSafety/100,0,1),rate=(.001*Math.pow(clamp((1-cover)/.5,0,1),2)+Math.pow(1-cover,2)*.078+S.pollution*.00003*(1-cover*.85))*(1+.5*seasonWeights()[1]);return 1-Math.exp(-rate*Math.max(0,hours));}
 function debugAdvanceLevel(){if(!S.debug||S.cityLevel>=LEVELS.length)return false;S.cityLevel++;for(const t of ORDER)if(DEF[t].unlock===S.cityLevel)S.unlockAt[t]=S.day;showLevelModal(S.cityLevel,LEVELS[S.cityLevel-1]);renderAll();return true;}
 
@@ -3678,10 +3728,10 @@ function noteSatisfaction(h,before){
 // (same limits as the satisfaction faces: at most 4 at once, one per home every 25 s).
 let nextSickAt=0;
 function tickDiseaseIcons(){
- if(!runningSpeed||typeof performance==='undefined')return;const now=performance.now();if(now<nextSickAt)return;nextSickAt=now+2500+Math.random()*3500;
- const ill=uniqueBuildings().filter(b=>isHome(b)&&b.occ>0&&operational(b.anchor)&&(S.diseaseDays>0||(b.localServices?.health??100)<35));if(!ill.length)return;
- smiles=smiles.filter(s=>now-s.at<SMILE_MS);if(smiles.length>=4)return;
- const h=ill[Math.floor(Math.random()*ill.length)];if(now-(lastSmile.get(h)??-1e9)<25000)return;
+ if(!runningSpeed||typeof performance==='undefined')return;const now=performance.now();if(now<nextSickAt)return;const outbreak=!!S.epidemic;nextSickAt=now+(outbreak?1000+Math.random()*1500:2500+Math.random()*3500);
+ const ill=outbreak?epidemicHomes().filter(b=>b.occ>0):uniqueBuildings().filter(b=>isHome(b)&&b.occ>0&&operational(b.anchor)&&(b.localServices?.health??100)<35);if(!ill.length)return;
+ smiles=smiles.filter(s=>now-s.at<SMILE_MS);if(smiles.length>=(outbreak?7:4))return;
+ const h=ill[Math.floor(Math.random()*ill.length)];if(now-(lastSmile.get(h)??-1e9)<(outbreak?9000:25000))return;
  lastSmile.set(h,now);smiles.push({b:h,at:now,sick:true});keepFxRunning(SMILE_MS);
 }
 function drawSmiles(){
@@ -3693,13 +3743,13 @@ function drawSmiles(){
   const N=[dx*Math.cos(p),Math.sin(p),dz*Math.cos(p)],U=[-dx*Math.sin(p),Math.cos(p),-dz*Math.sin(p)],R=[-dz,0,dx];
   const at=(r,u,n)=>[c.x+R[0]*r+U[0]*u+N[0]*n,y+U[1]*u+N[1]*n,c.z+R[2]*r+U[2]*u+N[2]*n];
   if(s.sick){
-   // Disease: a purple biohazard sign (three crescents round a ring) on a light lilac disc.
-   drawBox(c.x,y,c.z,size,size*.22,size,'#efe4fb',ry,.35,'octagon',rz);
+   // Disease: a deep purple biohazard sign (three crescents round a ring) on a violet disc.
+   drawBox(c.x,y,c.z,size,size*.22,size,'#a873e3',ry,.35,'octagon',rz);
    for(let k=0;k<3;k++){const th=Math.PI/2+k*Math.PI*2/3,ox=Math.cos(th),oy=Math.sin(th);
     const lobe=at(ox*size*.2,oy*size*.2,size*.12),hole=at(ox*size*.27,oy*size*.27,size*.125);
-    drawBox(lobe[0],lobe[1],lobe[2],size*.36,size*.06,size*.36,'#7b2fa8',ry,.25,'octagon',rz);drawBox(hole[0],hole[1],hole[2],size*.2,size*.065,size*.2,'#efe4fb',ry,.3,'octagon',rz);}
-   const ring=at(0,0,size*.13);drawBox(ring[0],ring[1],ring[2],size*.24,size*.065,size*.24,'#7b2fa8',ry,.25,'octagon',rz);
-   const core=at(0,0,size*.135);drawBox(core[0],core[1],core[2],size*.12,size*.07,size*.12,'#efe4fb',ry,.3,'octagon',rz);
+    drawBox(lobe[0],lobe[1],lobe[2],size*.36,size*.06,size*.36,'#3d0d66',ry,.25,'octagon',rz);drawBox(hole[0],hole[1],hole[2],size*.2,size*.065,size*.2,'#a873e3',ry,.3,'octagon',rz);}
+   const ring=at(0,0,size*.13);drawBox(ring[0],ring[1],ring[2],size*.24,size*.065,size*.24,'#3d0d66',ry,.25,'octagon',rz);
+   const core=at(0,0,size*.135);drawBox(core[0],core[1],core[2],size*.12,size*.07,size*.12,'#a873e3',ry,.3,'octagon',rz);
    continue;
   }
   drawBox(c.x,y,c.z,size,size*.22,size,s.sad?'#e0644f':'#f4c94e',ry,.35,'octagon',rz);
@@ -4730,14 +4780,18 @@ function drawStars(sun){
 function syncServiceCars(buildings=uniqueBuildings()){
  const owners=buildings.filter(b=>SERVICE_KIND[b.type]&&operational(b.anchor)&&roadAccessCells(b).length);
  const roads=buildings.filter(b=>b.type==='road').map(b=>b.anchor);
- const key=roads.join(',')+'|'+owners.map(b=>b.type+':'+b.anchor+':'+b.level).join(',');if(key===serviceRoadKey)return;const networkChanged=key.split('|')[0]!==serviceRoadKey.split('|')[0];serviceRoadKey=key;
+ const sick=epidemicHomes();
+ const key=roads.join(',')+'|'+owners.map(b=>b.type+':'+b.anchor+':'+b.level).join(',')+'|'+sick.map(b=>b.anchor).join(',');if(key===serviceRoadKey)return;const networkChanged=key.split('|')[0]!==serviceRoadKey.split('|')[0];serviceRoadKey=key;
  const rc=roadComponents();
- const assignments=owners.flatMap(owner=>Array.from({length:serviceVehicleCount(owner)},(_,slot)=>({owner,slot})));
+ const extra=owner=>SERVICE_KIND[owner.type]==='ambulance'&&sick.length?Math.min(3,sick.length):0;
+ const assignments=owners.flatMap(owner=>Array.from({length:serviceVehicleCount(owner)+extra(owner)},(_,slot)=>({owner,slot})));
  serviceCars=assignments.map(({owner,slot})=>{
   const start=roadAccessCells(owner)[0],group=rc.groups[rc.comp[start]]||[start];
   const old=serviceCars.find(v=>v.owner===owner&&v.slot===slot&&v.start===start&&v.path.every(i=>S.grid[i]?.type==='road'));
-  if(old&&!networkChanged)return old;
-  const a=coord(start),ordered=group.slice().sort((i,j)=>{const p=coord(i),q=coord(j);return Math.abs(q.x-a.x)+Math.abs(q.z-a.z)-Math.abs(p.x-a.x)-Math.abs(p.z-a.z);}),count=serviceVehicleCount(owner),dest=ordered[Math.min(ordered.length-1,Math.floor(slot*ordered.length/count))]||start;
+  if(old&&!networkChanged&&slot<serviceVehicleCount(owner))return old;
+  const a=coord(start),ordered=group.slice().sort((i,j)=>{const p=coord(i),q=coord(j);return Math.abs(q.x-a.x)+Math.abs(q.z-a.z)-Math.abs(p.x-a.x)-Math.abs(p.z-a.z);}),count=serviceVehicleCount(owner);let dest=ordered[Math.min(ordered.length-1,Math.floor(Math.min(slot,count-1)*ordered.length/count))]||start;
+  // During an outbreak the extra ambulances drive to the sick homes.
+  if(slot>=count&&sick.length){const home=sick[(slot-count+owner.anchor)%sick.length],door=roadAccessCells(home).find(c=>rc.comp[c]===rc.comp[start]);if(door!=null)dest=door;}
   return {owner,slot,start,pending:true,path:shortestRoadPath(start,new Set([dest]))||[start],t:0,lane:terrainRand(owner.anchor+slot,S.mapSeed,3),kind:SERVICE_KIND[owner.type],color:SERVICE_COLOR[SERVICE_KIND[owner.type]],phase:terrainRand(owner.anchor,slot,S.mapSeed)*6};
  });
 }
@@ -4802,7 +4856,7 @@ function updateCars(dt,buildings=uniqueBuildings()){
  const removePose=c=>{const p=poses.get(c);if(p)bins.get(key(p))?.delete(c);poses.delete(c);if(c.junctionHeld&&junctionOwners.get(c.junctionHeld.cell)===c)junctionOwners.delete(c.junctionHeld.cell);c.junctionHeld=null;};
  const blocked=(c,p)=>{for(let x=Math.floor(p.x)-1;x<=Math.floor(p.x)+1;x++)for(let z=Math.floor(p.z)-1;z<=Math.floor(p.z)+1;z++)for(const other of bins.get(x+','+z)||[]){if(other!==c&&carsTooClose(p,poses.get(other)))return true;}return false;};
  const routes=trafficRoutes.filter(r=>r.path.length>1&&r.path.every(i=>S.grid[i]?.type==='road')),routeDemand=routes.reduce((a,r)=>a+r.amount,0);
- const boost=debugTools.traffic*(S.carBoost||1),target=Math.min(72*boost,Math.floor(Math.min(S.pop/16,Math.sqrt(Math.max(0,routeDemand))*2.6)*boost));
+ const boost=debugTools.traffic*(S.carBoost||1)*(S.epidemic?.5:1),target=Math.min(72*boost,Math.floor(Math.min(S.pop/16,Math.sqrt(Math.max(0,routeDemand))*2.6)*boost));
  const freightKeys=new Set(goodsRoutes.map(r=>r.source+':'+r.target));
  cars=cars.filter(c=>{const keep=c.path.every(i=>S.grid[i]?.type==='road')&&(c.kind!=='freight'||freightKeys.has(c.source+':'+c.target));if(!keep)vanishCar(c);return keep;});
  if(cars.length>target){cars.slice(target).forEach(vanishCar);cars.length=target;}
@@ -6319,7 +6373,7 @@ function selectPlan(page){
 for(const page of ['Plan','Cuentas','Servicios','Álbum'])$('#tab'+page).addEventListener('click',()=>selectPlan(page));
 $('#budgetShortcut').addEventListener('click',()=>selectPlan('Cuentas'));
 $('#albumShortcut').addEventListener('click',()=>selectPlan('Álbum'));
-$('#titleLevel').addEventListener('click',()=>selectPlan('Plan'));$('#levelBars').addEventListener('click',()=>selectPlan('Plan'));
+$('#titleLevel').addEventListener('click',()=>selectPlan('Plan'));$('#epidemicBadge').addEventListener('click',()=>selectPlan('Servicios'));$('#levelBars').addEventListener('click',()=>selectPlan('Plan'));
 
 function toggleAnalysis(which){
  $('#inventoryDrawer').classList.remove('open');
@@ -6429,6 +6483,7 @@ function renderUI(recalculate=true){
   $('#populationGoal').textContent=nextCity?`${Math.round(S.pop)} / ${nextCity.pop} habitantes`:'Población completa';
   $('#happinessGoal').textContent=nextCity?`${Math.floor(S.happiness)} / ${nextCity.happiness}% satisfacción`:'Satisfacción completa';
   $('#happinessProgressFill').style.width=(nextCity?clamp(S.happiness/nextCity.happiness*100):100)+'%';
+  renderEpidemicBadge();
   $('#levelBars').title=$('#populationGoal').textContent+' · '+$('#happinessGoal').textContent;
   // On phones the bars under the name carry no text: the plan shows the figures.
   if(MOBILE){const t=$('#levelBars').title;if($('#nextGoals').textContent!==t)$('#nextGoals').textContent=t;}
@@ -6566,13 +6621,13 @@ async function cityRequest(path,method='GET',data){
  if(path==='city'&&method==='PUT')return {version:demoWrite({version:data.version+1,state:data.state})};
  throw new Error('No disponible en la demo.');
 }
-function citySnapshot(){syncTownhall();return {quickTools:quickTools().slice(),photos:{...S.photos},postcards:S.postcards.slice(),populationMilestone:S.populationMilestone||0,milestones:[...(S.milestones||[])],lastMigrationNet:S.lastMigrationNet||0,inventory:S.inventory.map(savedBuilding),weather:{...S.weather},ordinance:S.ordinance,ordinanceEverActivated:S.ordinanceEverActivated,civicRoad:S.civicRoad,municipalVersion:S.municipalVersion,format:4,width:W,height:H,gameOver:!!S.gameOver,cityName:S.cityName||'Mi ciudad',dayNight:S.dayNight!==false,tutorialDone:!!S.tutorialDone,tutorialStep:S.tutorialStep||0,adviceSeen:[...(S.adviceSeen||[])],newsSeen:[...(S.newsSeen||[])],mapSeed:S.mapSeed,money:S.money,day:S.day,clock:S.clock??S.day,tax:S.tax,cityLevel:S.cityLevel,diseaseDays:S.diseaseDays,crimeDays:S.crimeDays,alerts:S.alerts,debug:S.debug,landUnlocked:S.landUnlocked.slice(),river:S.river.slice(),...(S.forest?.some?.(Boolean)?{forest:S.forest.slice()}:{}),researchPoints:0,technologies:[...(S.technologies||[])],loan:S.loan?{...S.loan}:null,unlockAt:{...S.unlockAt},buildings:uniqueBuildings().map(b=>({type:b.type,...(b.type==='residential'?{yardTree:!!b.yardTree}:{}),level:b.level,w:b.w||1,h:b.h||1,...(b.parkLevels?{parkLevels:b.parkLevels.slice()}:{}),baseLevel:b.baseLevel||4,legacyFootprint:!!b.legacyFootprint,anchor:b.anchor,rot:b.rot||0,palette:b.palette||0,occ:b.occ||0,fire:Math.max(0,b.fire||0)}))};}
+function citySnapshot(){syncTownhall();return {quickTools:quickTools().slice(),photos:{...S.photos},postcards:S.postcards.slice(),populationMilestone:S.populationMilestone||0,milestones:[...(S.milestones||[])],lastMigrationNet:S.lastMigrationNet||0,inventory:S.inventory.map(savedBuilding),weather:{...S.weather},ordinance:S.ordinance,ordinanceEverActivated:S.ordinanceEverActivated,civicRoad:S.civicRoad,municipalVersion:S.municipalVersion,format:4,width:W,height:H,gameOver:!!S.gameOver,cityName:S.cityName||'Mi ciudad',dayNight:S.dayNight!==false,tutorialDone:!!S.tutorialDone,tutorialStep:S.tutorialStep||0,adviceSeen:[...(S.adviceSeen||[])],newsSeen:[...(S.newsSeen||[])],mapSeed:S.mapSeed,money:S.money,day:S.day,clock:S.clock??S.day,tax:S.tax,cityLevel:S.cityLevel,diseaseDays:S.diseaseDays,epidemic:S.epidemic||null,crimeDays:S.crimeDays,alerts:S.alerts,debug:S.debug,landUnlocked:S.landUnlocked.slice(),river:S.river.slice(),...(S.forest?.some?.(Boolean)?{forest:S.forest.slice()}:{}),researchPoints:0,technologies:[...(S.technologies||[])],loan:S.loan?{...S.loan}:null,unlockAt:{...S.unlockAt},buildings:uniqueBuildings().map(b=>({type:b.type,...(b.type==='residential'?{yardTree:!!b.yardTree}:{}),level:b.level,w:b.w||1,h:b.h||1,...(b.parkLevels?{parkLevels:b.parkLevels.slice()}:{}),baseLevel:b.baseLevel||4,legacyFootprint:!!b.legacyFootprint,anchor:b.anchor,rot:b.rot||0,palette:b.palette||0,occ:b.occ||0,fire:Math.max(0,b.fire||0)}))};}
 function restoreCity(state){
  if(walk)endVisit();
  if(![1,2,3,4].includes(state.format)||![30,W].includes(state.width)||![24,H].includes(state.height))throw new Error('Esta partida necesita otra versión del juego.');
  const oldFormat=state.format;
  if(state.width!==W||state.height!==H){const oldW=state.width,remap=i=>Math.floor(i/oldW)*W+i%oldW;state={...state,width:W,height:H,buildings:state.buildings.map(b=>({...b,anchor:remap(b.anchor)}))};for(const key of ['landUnlocked','river']){const cells=Array(W*H).fill(false);state[key].forEach((v,i)=>cells[remap(i)]=v);state[key]=cells;}}
- const next=newState(false);next.postcards=Array.isArray(state.postcards)?POSTCARDS.filter(card=>state.postcards.includes(card.id)).map(card=>card.id):[];next.inventory=(state.inventory||[]).map(b=>({...b,cells:[]}));next.weather=state.weather?{...state.weather}:{checkedDay:Math.floor(state.day/24),rainUntil:0,floodStart:0,floodUntil:0};next.ordinance=state.ordinance??null;next.ordinanceEverActivated=state.ordinanceEverActivated??!!next.ordinance;next.civicRoad=state.civicRoad??null;next.municipalVersion=state.municipalVersion??0;next.gameOver=!!state.gameOver;for(const k of ['mapSeed','money','day','tax','cityLevel','diseaseDays','crimeDays','alerts','landUnlocked','river','unlockAt'])next[k]=state[k];if(Array.isArray(state.forest)&&state.forest.length===W*H)next.forest=state.forest.slice();next.clock=Number.isFinite(state.clock)?state.clock:state.day;next.debug=DEV_MODE&&!!state.debug;
+ const next=newState(false);next.postcards=Array.isArray(state.postcards)?POSTCARDS.filter(card=>state.postcards.includes(card.id)).map(card=>card.id):[];next.inventory=(state.inventory||[]).map(b=>({...b,cells:[]}));next.weather=state.weather?{...state.weather}:{checkedDay:Math.floor(state.day/24),rainUntil:0,floodStart:0,floodUntil:0};next.ordinance=state.ordinance??null;next.ordinanceEverActivated=state.ordinanceEverActivated??!!next.ordinance;next.civicRoad=state.civicRoad??null;next.municipalVersion=state.municipalVersion??0;next.gameOver=!!state.gameOver;for(const k of ['mapSeed','money','day','tax','cityLevel','diseaseDays','epidemic','crimeDays','alerts','landUnlocked','river','unlockAt'])next[k]=state[k];if(Array.isArray(state.forest)&&state.forest.length===W*H)next.forest=state.forest.slice();next.clock=Number.isFinite(state.clock)?state.clock:state.day;next.debug=DEV_MODE&&!!state.debug;
  for(const savedSource of state.buildings){const source=savedSource.type==='townhall'?{...savedSource,rot:savedSource.w===1?1:0}:savedSource;const fp=savedFootprint(source,state.format),cells=[];for(let z=0;z<fp.h;z++)for(let x=0;x<fp.w;x++)cells.push(source.anchor+z*W+x);const oldNuclear=source.type==='nuclear'&&((fp.w===2&&fp.h===1)||(fp.w===1&&fp.h===2));const b={...source,palette:source.type==='office'&&oldFormat<4?Math.floor(terrainRand(source.anchor,next.mapSeed,97)*3):source.palette,legacyFootprint:source.legacyFootprint||oldNuclear||(source.type==='wastewater'&&fp.w===1&&fp.h===1)||oldFormat===1||(oldFormat===2&&['university','transit','wastewater'].includes(source.type)),w:fp.w,h:fp.h,cells};for(const c of cells)next.grid[c]=b;}
  if(Array.isArray(state.quickTools)&&state.quickTools.length===5&&new Set(state.quickTools).size===5&&state.quickTools.every(t=>ORDER.includes(t)&&(state.debug||DEF[t].unlock<=state.cityLevel)))next.quickTools=state.quickTools.slice();
  next.photos={};
@@ -7362,7 +7417,7 @@ function debugAction(action,el){
   case 'fire':{const t=b();if(!t)return;if(t.type==='road'){showNotice('Las carreteras no arden.');return;}t.fire=5;S.alerts++;addEvent(`Debug · Incendio en ${DEF[t.type].name}.`,'bad');if(!penaltyActive('fire'))showNotice('Aviso: con los bomberos aún sin desbloquear, el incendio se apaga en el siguiente paso de simulación.');break;}
   case 'fireOut':for(const t of uniqueBuildings())t.fire=0;break;
   case 'blackout':debugTools.blackout=!debugTools.blackout;el.classList.toggle('on',debugTools.blackout);calc();break;
-  case 'disease':S.diseaseDays=14;S.alerts++;addEvent('Debug · Brote epidémico declarado.','bad');break;
+  case 'disease':S.epidemic=null;S.diseaseDays=0;startEpidemic(true);break;
   case 'crime':S.crimeDays=10;S.alerts++;addEvent('Debug · Oleada de criminalidad declarada.','bad');break;
   case 'fxDrop':{const t=b();if(!t)return;t.born=now;buildFx.set(t,{kind:'build',at:now});keepFxRunning(BORN_MS+1000);soundFx('build');break;}
   case 'fxDowngrade':{const t=b();if(!t||t.level<=1||t.type==='road')return;t.level--;t.shadowParts=null;fitOccupancy();t.born=now;buildFx.set(t,{kind:'downgrade',at:now});keepFxRunning(2000);soundFx('demolish');calc();renderAll();break;}
