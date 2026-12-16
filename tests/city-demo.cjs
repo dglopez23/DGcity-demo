@@ -16,8 +16,8 @@ function harness(mobile=true,width=390,height=844){
  const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>({})},{get:(o,k)=>o[k]||(()=>({}))});document.querySelector('#glCanvas').getContext=()=>gl;
  const eventBus=node();const window={innerWidth:width,innerHeight:height,addEventListener:eventBus.addEventListener,emit:eventBus.emit,matchMedia:q=>({matches:mobile&&q.includes('pointer: coarse')})};
  const memory=new Map();const localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
- const ctx={localStorage,window,document,navigator:{userAgent:mobile?'Mozilla/5.0 iPhone':'Windows NT',maxTouchPoints:mobile?5:0},console,Math,performance:{now:()=>1000},requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},fetch:()=>new Promise(()=>{}),AbortSignal,Float32Array,Uint16Array,devicePixelRatio:3,testGame:{}};
- const expose=`Object.assign(testGame,{connectedLots,enterCity,backToHome,speedNow:()=>runningSpeed,saveCity,newState,setState:x=>S=x,getState:()=>S,calc,advance,idx,build,citySnapshot,restoreCity,uniqueBuildings,renderUI,checkMilestones,perClockHour,loanTerms,sceneryGeometryKey,ensureRoadTopology,demoRead,render3D,earnPostcards,treasuryForecast,demoWrite,clockHours});})();`;
+ const ctx={location:{href:'https://demo.invalid/'},URL:class{static createObjectURL(){return 'blob:fixture'}},localStorage,window,document,navigator:{userAgent:mobile?'Mozilla/5.0 iPhone':'Windows NT',maxTouchPoints:mobile?5:0},console,Math,performance:{now:()=>1000},requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},fetch:()=>new Promise(()=>{}),AbortSignal,Float32Array,Uint16Array,devicePixelRatio:3,testGame:{}};
+ const expose=`Object.assign(testGame,{soundFx,mute:()=>soundEnabled=false,albumMarkup,requestPhoto,flushPhotos,pinTool,quickTools,connectedLots,enterCity,backToHome,speedNow:()=>runningSpeed,saveCity,newState,setState:x=>S=x,getState:()=>S,calc,advance,idx,build,citySnapshot,restoreCity,uniqueBuildings,renderUI,checkMilestones,perClockHour,loanTerms,sceneryGeometryKey,ensureRoadTopology,demoRead,render3D,earnPostcards,treasuryForecast,demoWrite,clockHours});})();`;
  vm.createContext(ctx);vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\}\)\(\);\s*$/,expose),ctx);
  const g=ctx.testGame,s=g.getState();return {g,s,nodes,document,window,localStorage};
 }
@@ -119,6 +119,53 @@ test('The harbour is drawn and connected plots update after building',()=>{
  const lots=g.connectedLots();assert(lots.length>0);assert.strictEqual(g.connectedLots(),lots);
  const cell=lots[0].c;g.build(cell,'residential');g.render3D();
  assert.equal(s.grid[cell].type,'residential');assert(!g.connectedLots().some(p=>p.c===cell));
+});
+for(const mobile of [false,true])test('Separate service metrics from the album and budget · '+(mobile?'mobile':'desktop'),()=>{
+ const {nodes}=harness(mobile,1024,600);
+ nodes.get('#budgetShortcut').click();
+ assert(nodes.get('#servicePane').hidden);assert(!nodes.get('#financePane').hidden);
+ assert.match(nodes.get('#planBody').innerHTML,/ledgerBar/);
+ assert(!nodes.get('#planBody').innerHTML.includes('NaN'));
+ nodes.get('#tabServicios').click();
+ assert(!nodes.get('#servicePane').hidden);assert(nodes.get('#planBody').hidden);
+ nodes.get('#tabÁlbum').click();
+ assert(nodes.get('#servicePane').hidden&&nodes.get('#financePane').hidden);
+ nodes.get('#titleLevel').click();assert(!nodes.get('#nextGoals').hidden);
+});
+for(const mobile of [false,true])test('Pin, swap, build and restore slots · '+(mobile?'mobile':'desktop'),()=>{
+ const {g,s,nodes}=harness(mobile,1280,720);
+ g.pinTool('coal');assert.equal(g.quickTools()[0],'road');
+ s.cityLevel=4;g.pinTool('coal');assert.equal(g.quickTools()[0],'coal');
+ g.pinTool('water');assert.equal(g.quickTools()[3],'coal');assert.equal(g.quickTools()[0],'water');
+ nodes.get('#quick-water').click();assert.equal(s.tool,'water');
+ const snapshot=g.citySnapshot();g.restoreCity(snapshot);assert.equal(g.quickTools()[3],'coal');
+ snapshot.quickTools.fill('coal');g.restoreCity(snapshot);assert.equal(g.quickTools()[0],'road');
+});
+test('Capture a clean map once per frame, retain references and offer photos for older saves',()=>{
+ const {g,s,nodes,document}=harness(false,1280,720);
+ let draws=0,frames=0;
+ const source=nodes.get('#glCanvas');source.width=1920;source.height=1080;
+ const create=document.createElement;
+ document.createElement=tag=>tag==='canvas'?{
+  getContext:()=>({drawImage:(img,x,y,w,h)=>{draws++;assert.strictEqual(img,source);assert.equal(w,1280);assert.equal(h,720);}}),
+  toBlob:(done,codec)=>{assert.equal(codec,'image/jpeg');frames++;done({});}
+ }:create(tag);
+ s.pop=19;s.employed=10;g.earnPostcards();assert.equal(draws,0);
+ g.flushPhotos();g.flushPhotos();assert.equal(draws,1);assert.equal(frames,1);
+ const snapshot=g.citySnapshot();assert.equal(snapshot.photos.keys.pop,19);assert.equal(snapshot.photos.keys.manual,false);
+ assert(!JSON.stringify(snapshot).includes('blob:'));
+ g.restoreCity(snapshot);assert.match(g.albumMarkup(),/data-zoom="keys"/);
+ delete snapshot.photos;g.restoreCity(snapshot);assert.match(g.albumMarkup(),/data-shoot="keys"/);
+ g.requestPhoto([{id:'keys'}],true);g.flushPhotos();assert.equal(g.citySnapshot().photos.keys.manual,true);
+ g.requestPhoto([{id:'keys'}]);g.setState(g.newState());g.flushPhotos();assert.equal(draws,2);
+});
+test('Construction sounds schedule on the audio bus and respect mute',()=>{
+ const {g,window}=harness(false);let hits=0;
+ const param={value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}};
+ const node=()=>({gain:param,frequency:param,connect(o){return o;},start(){hits++},stop(){}});
+ window.AudioContext=class {constructor(){this.sampleRate=24000;this.currentTime=1;}createGain(){return node();}createOscillator(){return node();}createBufferSource(){return node();}createBiquadFilter(){return node();}createBuffer(k,n){return {getChannelData:()=>new Float32Array(n)};}};
+ g.soundFx('page');g.soundFx('shutter');g.soundFx('postcard');assert(hits>=10);
+ const before=hits;g.mute();g.soundFx('postcard');assert.equal(hits,before);
 });
 ;(async()=>{
 for (const mobile of [false,true]){
