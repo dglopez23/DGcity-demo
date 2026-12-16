@@ -553,7 +553,7 @@ body:not(.mobile-mode) #cityGuide p#guideText{font-size:14px!important;line-heig
 body:not(.mobile-mode) .app #mapStatus{right:auto;left:14px;bottom:16px;max-width:23vw;font-size:12px}
 body:not(.mobile-mode) .app #notice{bottom:134px;max-width:50vw;font-size:13px;text-align:center}
 body:not(.mobile-mode) .app #weatherBadge{right:auto;left:14px;bottom:72px;max-width:22vw}
-body:not(.mobile-mode) .app #layerLegend{bottom:130px}
+body:not(.mobile-mode) .app #layerLegend{bottom:18px}
 #assignment{right:15px;width:clamp(221px,19vw,286px);text-align:left;padding:13px 15px}
 .assignmentHead,.assignmentRow,.assignmentFoot{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .assignmentHead{justify-content:flex-start;gap:10px;margin-bottom:10px}
@@ -633,6 +633,62 @@ body:not(.mobile-mode) .app .top #cityIdentity{max-width:36vw}
 #nextGoals .dual-progress{grid-template-columns:1fr;gap:8px}
 #nextGoals:empty{display:none!important}
 #epidemicBadge{position:fixed;z-index:12;left:50%;transform:translateX(-50%);top:calc(var(--header-height,64px) + var(--hud-height,54px) + 14px);border:0;border-radius:20px;padding:6px 14px;font:800 12px/1.2 system-ui;color:#fff;background:#6a2a9c;box-shadow:0 6px 18px #2a0b4466;cursor:pointer;animation:epidemicPulse 2.4s ease-in-out infinite}#epidemicBadge[hidden]{display:none}@keyframes epidemicPulse{50%{background:#8a3ccc}}.mobile-mode #epidemicBadge{top:calc(var(--header-height,42px) + var(--hud-height,100px) + 6px);font-size:10px;padding:4px 10px}@media(prefers-reduced-motion:reduce){#epidemicBadge{animation:none}}
+/* Header identity (desktop): name and date on the left, a readable level badge with its two progress bars on the right. */
+body:not(.mobile-mode) .app .top #cityIdentity{display:grid;grid-template-columns:auto auto;grid-template-areas:"title level" "date bars";column-gap:14px;row-gap:3px;align-items:center;justify-content:center;max-width:40vw}
+body:not(.mobile-mode) #cityIdentity>.cityLine:first-child{display:contents}
+body:not(.mobile-mode) #cityIdentity #cityTitle{grid-area:title;justify-self:end;max-width:17vw}
+body:not(.mobile-mode) #cityIdentity>.cityLine:last-child{grid-area:date;justify-self:end;gap:6px}
+body:not(.mobile-mode) #cityIdentity #titleLevel{grid-area:level;justify-self:start;display:flex;align-items:center;padding:3px 13px 3px 3px;border-radius:999px;background:#0b3041;border:1px solid #6491998c}
+body:not(.mobile-mode) #cityIdentity #levelBars{grid-area:bars;justify-self:stretch;width:clamp(150px,12vw,210px);max-width:none;margin:0}
+body:not(.mobile-mode) #levelBars .dual-progress{gap:8px}
+body:not(.mobile-mode) #levelBars .dual-progress span{font-size:10.5px}
+#titleLevel #cityLevel{display:flex!important;align-items:center;gap:8px}
+#titleLevel .lvNum{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:900 14px/1 system-ui;color:#10303c;background:linear-gradient(140deg,#ffe3a3,#e9a949);box-shadow:inset 0 -2px 0 #0002}
+#titleLevel .lvNum[data-level="4"],#titleLevel .lvNum[data-level="5"]{background:linear-gradient(140deg,#c9f6e8,#5fcfae)}
+#titleLevel .lvNum[data-level="6"],#titleLevel .lvNum[data-level="7"]{background:linear-gradient(140deg,#e6ddff,#9f90ee)}
+#titleLevel .lvNum[data-level="8"]{background:linear-gradient(140deg,#fff3b8,#f0b93c)}
+#titleLevel .lvText{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+#titleLevel .lvText small{font:800 9.5px/1.1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#9fc9c1}
+body:not(.mobile-mode) #titleLevel #cityLevelName{display:inline!important;font:850 16px/1.1 system-ui;color:#8fedd4!important}
+.mobile-mode #titleLevel .lvNum{width:16px;height:16px;font-size:10px}
+.mobile-mode #titleLevel #cityLevel{gap:4px}
+.mobile-mode #titleLevel .lvText small{display:none}
+.buildSearch{display:flex;align-items:center;gap:8px;margin:2px 8px 8px;padding:0 12px;height:38px;border-radius:12px;background:#0b2a35;border:1px solid #4f8c8f66;cursor:text}
+.buildSearch:focus-within{border-color:#8fedd4;box-shadow:0 0 0 2px #8fedd433}
+.buildSearch svg{width:17px;height:17px;flex:none;fill:none;stroke:#8fc9bf;stroke-width:2.2;stroke-linecap:round}
+.buildSearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f1fbf7;font:600 14px/1 system-ui}
+.buildSearch input::placeholder{color:#8fb3ad}
+#palette .build[hidden]{display:none!important}
+#buildSearchEmpty{margin:4px 14px;color:#a8c9c3;font-size:13px}
+/* Level-up / milestone card: always fits the screen. Wider on desktop so unlocks sit in one row; the list scrolls only as a last resort. */
+.levelModal{padding:12px;box-sizing:border-box}
+.levelCard{width:min(600px,calc(100% - 24px))!important;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;align-items:center;box-sizing:border-box}
+.levelCard>*{flex:none}
+.levelCard #levelModalUnlocks{flex:0 1 auto;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4fc29e99 transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent);padding-bottom:10px}
+.levelCard .unlock-models{grid-template-columns:repeat(var(--n,3),minmax(0,140px));justify-content:center}
+.levelCard .levelChips{justify-content:center}
+.levelCard #levelModalUnlocks{overflow-x:hidden}
+.levelCard .unlock-models>.unlockCard{min-width:0;width:auto;box-sizing:border-box}
+.levelCard .unlock-models{margin:0}
+.levelCard .unlockCard b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.levelCard .unlockCard small{max-width:100%;box-sizing:border-box}
+.levelCard .levelSection h4{text-align:center}
+.levelCard #levelModalClose.levelContinue{margin-top:12px}
+@media (max-height:760px){
+ .levelCard{padding:16px 18px 14px!important}
+ .levelBadge span{width:46px;height:46px;font-size:23px}
+ .levelName{font-size:25px!important;margin:2px 0 8px!important}
+ .levelReward{margin:0 0 6px!important}
+ .levelSection{margin-top:8px}
+ .unlockThumb{height:42px}
+ .unlockCard{padding:5px;gap:3px}
+ .levelCard .unlock-models{gap:6px}
+ .unlockCard b{font-size:11px}
+ .levelChips{gap:4px!important}
+ .levelChips span{padding:3px 8px;font-size:10.5px!important}
+ .levelSection h4{margin:0 0 5px!important}
+}
+@media (max-height:640px){.levelBadge span{width:38px;height:38px;font-size:19px}.levelName{font-size:22px!important}.levelNum{display:none}}
 /* No quick-build bar and no permanent assignment card: the assignment lives in Datos > Plan. */
 body #quickDock,body .mobile-mode #touchDock #quickDock,.mobile-mode:not(.visiting) #touchDock #quickDock,body #assignment{display:none!important}
 /* Ayuntamiento: the heading stays on top with an opaque background, so ordinance cards never show through it. */
@@ -789,8 +845,9 @@ body #quickDock,body .mobile-mode #touchDock #quickDock,.mobile-mode:not(.visiti
             <div class="buildDrawerTitle">Construcción</div>
             <div class="buildDrawerHint">Elige una construcción. Pulsa una ficha para ver coste, tamaño y efectos.</div>
           </div>
+          <label class="buildSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="buildSearch" type="search" placeholder="Buscar edificio…" autocomplete="off" spellcheck="false" aria-label="Buscar edificio"></label>
           <button id="editBuildBar" class="btn">Editar accesos rápidos</button><div id="touchDock"></div>
-          <div class="palette" id="palette"></div>
+          <div class="palette" id="palette"></div><p id="buildSearchEmpty" hidden>Ningún edificio coincide con la búsqueda.</p>
         </aside>
 
         <div id="visitDropGhost" hidden aria-hidden="true"><svg viewBox="0 0 24 32"><circle cx="13" cy="5" r="3"/><path d="m12 10-3 8 5 4 1 8M11 12l6 5 5-1M10 18 5 28M10 12 5 17l-4-1"/></svg></div><div id="weatherBadge" hidden role="status"></div><aside class="inventoryDrawer" id="inventoryDrawer"><button class="btn" id="inventoryClose">Cerrar</button><h2>Inventario</h2><p>Toca un edificio del mapa para guardarlo. Aquí no produce ni consume; las viviendas se vacían. Ayuntamiento, carreteras y edificios en llamas no se pueden guardar.</p><div id="inventoryList"></div></aside>
@@ -2675,7 +2732,7 @@ function showLevelModal(level,lv){
   // Summary: new buildings plus the building types whose maximum level rises with this city level.
   const raised=ORDER.filter(t=>DEF[t].unlock<level&&!S.debug&&maxLevelAtCity(t,level)>maxLevelAtCity(t,level-1)).map(t=>`${DEF[t].name} hasta N${maxLevelAtCity(t,level)}`);
   const section=(title,body)=>`<section class="levelSection"><h4>${title}</h4>${body}</section>`;
-  $('#levelModalUnlocks').innerHTML=(unlocked.length?section('Nuevos edificios','<div class="unlock-models">'+unlocked.map(t=>`<div class="unlockCard"><div class="unlockThumb">${thumbSVG(t)}</div><b>${DEF[t].name}</b><small class="${TECHNOLOGIES[t]?'needsResearch':''}">${TECHNOLOGIES[t]?'Requiere investigación':'Disponible'}</small></div>`).join('')+'</div>'):'')
+  $('#levelModalUnlocks').innerHTML=(unlocked.length?section('Nuevos edificios',`<div class="unlock-models" style="--n:${Math.min(unlocked.length,6)}">`+unlocked.map(t=>`<div class="unlockCard"><div class="unlockThumb">${thumbSVG(t)}</div><b>${DEF[t].name}</b><small class="${TECHNOLOGIES[t]?'needsResearch':''}">${TECHNOLOGIES[t]?'Requiere investigación':'Disponible'}</small></div>`).join('')+'</div>'):'')
    +(raised.length?section('Pueden mejorar más','<div class="levelChips">'+raised.map(r=>`<span>${r}</span>`).join('')+'</div>'):'')
    +(!unlocked.length&&!raised.length?'<p class="levelFoot">Más capacidad y nuevas posibilidades para tu ciudad.</p>':'');
 
@@ -3278,10 +3335,26 @@ function renderPalette(){
     const b=document.createElement("button");b.type="button";b.className="build"+(active?" active":"")+(locked?" locked":"");b.dataset.type=type;
     const cat=isIndustry({type})?'Industria':type==="residential"?"Vivienda":type==="commercial"||type==="office"?"Economía":type==="road"||type==="transit"?"Movilidad":type==="coal"||type==="solar"||type==="nuclear"||type==="water"||type==="wastewater"?"Infraestructura":type==="park"||type==="monument"||type==="recycling"?"Entorno":"Servicios";
     b.innerHTML=`<div class="buildTop"><div class="buildThumb">${thumbSVG(type)}</div><div><div class="buildCat">${cat}</div><div class="buildName">${d.name}</div><div class="buildCost">${S.debug?"GRATIS":euro(buildPrice(type))}</div></div></div><div class="buildDetails">${buildingSpecs(type)}</div>${locked?`<span class="lock">${buildingLockText(type)}</span>`:""}`;
+    b.dataset.search=searchText([d.name,cat,d.key,d.effect,type].join(' '));
     p.appendChild(b);
   });
+  applyBuildSearch();
   renderDock();
 }
+// Building search: accent- and case-insensitive match on name, category and purpose ("luz" finds the power plants).
+function searchText(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+const BUILD_SEARCH_ALIASES={energia:'coal solar nuclear wind',luz:'coal solar nuclear wind',electricidad:'coal solar nuclear wind',casa:'residential',vivienda:'residential',tienda:'commercial',trabajo:'commercial office heavy_industry light_industry',fabrica:'heavy_industry light_industry',agua:'water wastewater',salud:'clinic hospital',colegio:'school',fuego:'fire',policia:'police',basura:'recycling',barco:'port',calle:'road',carretera:'road'};
+function applyBuildSearch(){
+  const input=$('#buildSearch');if(!input)return;
+  const words=searchText(input.value).trim().split(/\s+/).filter(Boolean);let shown=0;
+  document.querySelectorAll('#palette .build').forEach(b=>{
+    const text=b.dataset.search||'',ok=words.every(w=>text.includes(w)||Object.entries(BUILD_SEARCH_ALIASES).some(([k,types])=>k.startsWith(w)&&types.split(' ').includes(b.dataset.type)));
+    b.hidden=!ok;if(ok)shown++;
+  });
+  $('#buildSearchEmpty').hidden=shown>0||!words.length;
+}
+$('#buildSearch').addEventListener('input',applyBuildSearch);
+$('#buildSearch').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.value){e.stopPropagation();e.target.value='';applyBuildSearch();}});
 $("#palette").addEventListener("click",e=>{
   const b=e.target.closest("[data-type]");if(b)chooseBuild(b.dataset.type);
 });
@@ -5271,7 +5344,8 @@ void main(){
   em=aC.w*on;col=mix(aC.rgb*.38,aE.rgb,on);
  }else if(role==7.0||role==8.0){float amber=step(1.5,iL.z),fz=iL.z-2.0*amber;float on=iL.z<0.0?0.0:(role==7.0?fz:1.0-fz);em=aC.w*on;
   vec3 lit=mix(aE.rgb,vec3(1.0,.52,.08),amber),off=mix(aC.rgb*.48,vec3(.42,.26,.12),amber);col=mix(off,lit,on);}
- if(iH.w>.5){col=iH.rgb;em=0.0;}
+ if(iH.w>1.5){float l=dot(col,vec3(.299,.587,.114));col=iH.rgb*(.42+1.05*l);em=0.0;}
+ else if(iH.w>.5){col=iH.rgb;em=0.0;}
  vColorIn=col;vEmitIn=em;
  vSurface=surf<.5?vec2(aE.w,0.0):surf<1.5?vec2(.06,.04):surf<2.5?vec2(aE.w,.96):surf<3.5?vec2(aE.w,-2.0):surf<4.5?vec2(.025,-.25):vec2(aE.w,-.05);
  if(veg>.5&&surf<.5)vSurface.y=veg<1.5?-.085:veg<2.5?-.07:-.032;
@@ -5312,7 +5386,10 @@ const modelHeatCache=new WeakMap();
 function modelHeat(b){
  if(S.layer==='none')return null;
  const key=S.layer+'|'+sceneRevision+'|'+compiledSceneVersion,cached=modelHeatCache.get(b);if(cached?.key===key)return cached.value;
- const value=buildingHeatColor(b),rgb=value?vividColor(value):null;modelHeatCache.set(b,{key,value:rgb});return rgb;
+ const value=buildingHeatColor(b),rgb=value?vividColor(value):null;
+ // Energy layer: power plants keep their model's shading and are tinted with their source colour instead of painted flat.
+ if(rgb&&S.layer==='energy'&&ENERGY_SOURCES[b.type])rgb.tint=true;
+ modelHeatCache.set(b,{key,value:rgb});return rgb;
 }
 function modelAngle(b){return b.type==='park'&&b.parkLevels?(b.h===6?Math.PI/2:0):b.type==='nuclear'?0:(b.rot||0)*Math.PI/2;}
 // Local (unrotated) anchor points of a building's model, or null when it is drawn procedurally.
@@ -5353,12 +5430,12 @@ function prepareModelFrame(buildings,sun){
    const bridge=bridgeModel(b.anchor);if(!bridge||bridge.run.first!==b.anchor)continue;
    // A single model spans the whole crossing; only crossings longer than 4 tiles are stretched.
    const {run,model,tiles}=bridge,stretch=run.length/tiles,heat=modelHeat(b),start=coord(run.first),w=worldFromCell(start.x,start.z),along=(run.length-1)/2;
-   entries.push({model,inst:[w.x+(run.horiz?along:0),0,w.z+(run.horiz?0:along),run.horiz?0:Math.PI/2, stretch,1,1,b.anchor||0, heat?heat[0]:0,heat?heat[1]:0,heat?heat[2]:0,heat?1:0, 0,-1,-1,0]});
+   entries.push({model,inst:[w.x+(run.horiz?along:0),0,w.z+(run.horiz?0:along),run.horiz?0:Math.PI/2, stretch,1,1,b.anchor||0, heat?heat[0]:0,heat?heat[1]:0,heat?heat[2]:0,heat?(heat.tint?2:1):0, 0,-1,-1,0]});
    continue;
   }
   if(b.type==='road'){
    const r=roadModel(b)||bridgeJunctionModel(b);if(!r)continue;const c=buildingCenterWorld(b),heat=modelHeat(b),signal=signalState(b,r.turns);
-   const inst=[c.x,0,c.z,r.turns*Math.PI/2, 1,1,1,b.anchor||0, heat?heat[0]:0,heat?heat[1]:0,heat?heat[2]:0,heat?1:0, 0,signal,-1,0];
+   const inst=[c.x,0,c.z,r.turns*Math.PI/2, 1,1,1,b.anchor||0, heat?heat[0]:0,heat?heat[1]:0,heat?heat[2]:0,heat?(heat.tint?2:1):0, 0,signal,-1,0];
    const entry={model:r.model,inst};entries.push(entry);if(signal>=0)signals.push({entry,b,turns:r.turns});
    if(r.model.lamps&&(r.shape==='Cross'||r.shape==='T'||roadLamp(b.anchor,b.level)))entries.push({model:r.model,inst,part:'lamps'});
    continue;
@@ -5369,7 +5446,7 @@ function prepareModelFrame(buildings,sun){
   if(!model)continue;
   const pose=bornPose(b,now),c=buildingCenterWorld(b),heat=modelHeat(b);
   const on=operational(b.anchor)?(blackout?.22:.80):0;
-  const inst=[c.x,pose.y,c.z,modelAngle(b), pose.sxz,pose.sy,pose.sxz,b.anchor||0, heat?heat[0]:0,heat?heat[1]:0,heat?heat[2]:0,heat?1:0, on,-1,-1,b.type==='research'?1:0];
+  const inst=[c.x,pose.y,c.z,modelAngle(b), pose.sxz,pose.sy,pose.sxz,b.anchor||0, heat?heat[0]:0,heat?heat[1]:0,heat?heat[2]:0,heat?(heat.tint?2:1):0, on,-1,-1,b.type==='research'?1:0];
   const pal=buildingPalette(b);entries.push({model,inst,pal,palKey:pal?paletteIndex(b):null});
   if(model.parts.length)animated.push({b,model,pal,inst});
  }
@@ -6389,7 +6466,7 @@ function toggleAnalysis(which){
  soundFx('ui');renderCityGuide();renderPlan();if(MOBILE)syncMobile();
 }
 $('#dataTab').addEventListener('click',()=>analysisDrawer==='data'?toggleAnalysis('data'):selectPlan(!S.tutorialDone&&S.tutorialStep===4?'Servicios':'Plan'));$('#layersTab').addEventListener('click',()=>toggleAnalysis('layers'));
-function setLayer(layer){if(!LAYERS[layer]||!metricAvailable(layer))return;S.layer=layer;sceneryDirty=true;renderLayerUI();}
+function setLayer(layer){if(!LAYERS[layer]||!metricAvailable(layer))return;if(layer===S.layer)layer='none';S.layer=layer;sceneryDirty=true;renderLayerUI();}
 $('#layerChoices').addEventListener('click',e=>{const button=e.target.closest('[data-layer]');if(button)setLayer(button.dataset.layer);});
 const ENERGY_SOURCES={solar:{name:'Solar',color:'#f2c94c',renewable:true},wind:{name:'Eólica',color:'#5fd3a8',renewable:true},coal:{name:'Térmica',color:'#d9705a',renewable:false},nuclear:{name:'Nuclear',color:'#a98ce8',renewable:false}};
 // Real supply per power station type: the same capacity calc() adds up (research and, for wind, goods included).
@@ -6408,7 +6485,7 @@ function energyLegendMarkup(){
  <div class="energyKey">${order.filter(k=>m.by[k]>0).map(k=>`<span><i style="background:${ENERGY_SOURCES[k].color}"></i>${ENERGY_SOURCES[k].name}</span>`).join('')}</div>`;
 }
 function renderLayerUI(){
- const allowed=Object.keys(LAYERS).filter(metricAvailable);
+ const allowed=Object.keys(LAYERS).filter(k=>k!=='none'&&metricAvailable(k));
  if(!allowed.includes(S.layer))S.layer='none';
  const key=allowed.join(',')+S.layer;
  if(key!==layerButtonsKey){$('#layerChoices').innerHTML=allowed.map(k=>`<button class="layerButton ${S.layer===k?'active':''}" data-layer="${k}" title="${LAYERS[k].hint}">${LAYERS[k].name}</button>`).join('');layerButtonsKey=key;}
@@ -6474,7 +6551,7 @@ function renderUI(recalculate=true){
   $('#employment').title=`${fmt(S.employed)} ocupados · ${fmt(S.unemployed)} parados · ${fmt(S.jobs-S.employed)} puestos libres`;
  $('#workforceDetail').textContent=`Población activa (70%): ${fmt(S.workforce)} · ocupados: ${fmt(S.employed)} · parados: ${fmt(S.unemployed)} · vacantes: ${fmt(S.jobs-S.employed)}`;
   $('#populationDetail').title='Población no activa: menores, jubilados y otras personas que no buscan empleo.';
-  if($('#cityLevel')._level!==S.cityLevel){$('#cityLevel')._level=S.cityLevel;$('#cityLevel').innerHTML=`Nivel ${S.cityLevel} · <span id="cityLevelName" data-level="${S.cityLevel}">${LEVELS[S.cityLevel-1].name}</span>`;}
+  if($('#cityLevel')._level!==S.cityLevel){$('#cityLevel')._level=S.cityLevel;$('#cityLevel').innerHTML=`<b class="lvNum" data-level="${S.cityLevel}">${S.cityLevel}</b><span class="lvText"><small>Nivel</small><span id="cityLevelName" data-level="${S.cityLevel}">${LEVELS[S.cityLevel-1].name}</span></span>`;}
   renderPlan();
   renderAssignment();
   $('#albumShortcut').textContent='✉ Álbum '+S.postcards.length+'/'+POSTCARDS.length;
