@@ -5679,11 +5679,13 @@ function cargoShipPose(port,index,clock=industryClock){
  else if(cycle<2*L+SHIP_TURN){distance=2*L+SHIP_TURN-cycle;back=true;}
  else{distance=0;back=true;turn=(cycle-2*L-SHIP_TURN)/SHIP_TURN;}
  const k=Math.min(L-1,Math.floor(distance)),p=shipCurvePoint(path,distance);
- const hidden=[k-1,k,k+1,k+2].some(j=>j>=0&&j<path.length&&S.grid[path[j]]?.type==='road');
+ // Bridges: like cars, the ship shrinks away as it reaches the deck and grows back on the other side.
+ let gap=Infinity;for(let j=0;j<path.length;j++)if(S.grid[path[j]]?.type==='road')gap=Math.min(gap,Math.abs(distance-j));
+ const g=clamp((gap-.75)/1.1,0,1),size=g*g*(3-2*g);
  const eased=turn*turn*(3-2*turn);
- return {...worldFromCell(p.x,p.z),yaw:Math.atan2(p.dx,p.dz)+(back?Math.PI:0)+eased*Math.PI,hidden};
+ return {...worldFromCell(p.x,p.z),yaw:Math.atan2(p.dx,p.dz)+(back?Math.PI:0)+eased*Math.PI,hidden:size<.02,size};
 }
-const SHIP_TURN=1.6,shipCurveCache=new WeakMap();
+const SHIP_TURN=1.6,SHIP_SCALE=1.55,shipCurveCache=new WeakMap();
 // Catmull-Rom spline through the river path, each point averaged with its neighbours to round off the cell staircase.
 function shipCurvePoint(path,d){
  let pts=shipCurveCache.get(path);
@@ -5709,7 +5711,7 @@ function drawRiverTradeAndWind(buildings){
   if(b.type!=='port'||!operational(b.anchor)||!(b.industryEfficiency>0))continue;
   for(let ship=0;ship<Math.min(3,b.level);ship++){
    const p=cargoShipPose(b,ship);if(!p||p.hidden)continue;
-   const style=terrainRand(b.anchor,ship,91),scale=1,hull=['#344d56','#355a68','#5a4b48'][Math.floor(style*3)%3],accent=['#bedce0','#d7b36d','#8fb6ad'][Math.floor(style*7)%3];
+   const style=terrainRand(b.anchor,ship,91),scale=SHIP_SCALE*p.size,hull=['#344d56','#355a68','#5a4b48'][Math.floor(style*3)%3],accent=['#bedce0','#d7b36d','#8fb6ad'][Math.floor(style*7)%3];
    const shipModel=modelFor('Cargo_Ship_'+['Slate','Navy','Brown'][Math.floor(style*3)%3],'Vehicles');
    if(shipModel){dynamicModels.push({model:shipModel,inst:[p.x,0,p.z,p.yaw, scale*VEHICLE_SCALE,scale*VEHICLE_SCALE,scale*VEHICLE_SCALE,0, 0,0,0,0, 0,-1,-1,0]});continue;}
    const piece=(dx,y,dz,w,h,d,col,em=0)=>drawBox(p.x+dx*Math.cos(p.yaw)+dz*Math.sin(p.yaw),y,p.z-dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw),w*scale,h*scale,d*scale,col,p.yaw,em);
