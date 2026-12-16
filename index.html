@@ -689,6 +689,21 @@ body:not(.mobile-mode) #titleLevel #cityLevelName{display:inline!important;font:
  .levelSection h4{margin:0 0 5px!important}
 }
 @media (max-height:640px){.levelBadge span{width:38px;height:38px;font-size:19px}.levelName{font-size:22px!important}.levelNum{display:none}}
+/* Milestone tiers: bronze, silver, gold and platinum medallions. */
+.levelModal.milestone[data-tier="bronze"] .levelBadge{background:conic-gradient(from 210deg,#f0b98a,#c7814f,#8f5531,#f0b98a)}
+.levelModal.milestone[data-tier="bronze"] .levelBadge span{color:#ffd9b8}
+.levelModal.milestone[data-tier="silver"] .levelBadge{background:conic-gradient(from 210deg,#f4f7fa,#b9c3cc,#7d8a95,#f4f7fa)}
+.levelModal.milestone[data-tier="silver"] .levelBadge span{color:#f2f6fa}
+.levelModal.milestone[data-tier="platinum"] .levelBadge{background:conic-gradient(from 210deg,#ffffff,#cfe9f2,#b6c4f0,#e9d8f6,#ffffff);box-shadow:0 0 0 5px #d9ecff33,0 0 26px #bfe3ff88}
+.levelModal.milestone[data-tier="platinum"] .levelBadge span{color:#ffffff}
+.milestoneGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:6px 0 14px}
+.milestoneChip{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:10px;background:#ffffff0a;border:1px solid var(--gk-line,#ffffff1f);font-size:11.5px;line-height:1.2;color:#d7ebe6}
+.milestoneChip i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:900 10px/1 system-ui;font-style:normal;color:#1d2a2f}
+.milestoneChip[data-tier="bronze"] i{background:linear-gradient(140deg,#f0b98a,#a96a3f)}
+.milestoneChip[data-tier="silver"] i{background:linear-gradient(140deg,#f4f7fa,#9aa6b1)}
+.milestoneChip[data-tier="gold"] i{background:linear-gradient(140deg,#ffe9a8,#e0a23a)}
+.milestoneChip[data-tier="platinum"] i{background:linear-gradient(140deg,#ffffff,#b9d6f2 60%,#e3d2f5)}
+.milestoneChip.pending{opacity:.45}.milestoneChip.pending i{filter:grayscale(1)}
 /* No quick-build bar and no permanent assignment card: the assignment lives in Datos > Plan. */
 body #quickDock,body .mobile-mode #touchDock #quickDock,.mobile-mode:not(.visiting) #touchDock #quickDock,body #assignment{display:none!important}
 /* Ayuntamiento: the heading stays on top with an opaque background, so ordinance cards never show through it. */
@@ -2537,7 +2552,7 @@ function advance(hours){
   const fireRisk=fireProbability(hours);
   if(runningSpeed>0&&fireActive&&Math.random()<fireRisk){const candidates=uniqueBuildings().filter(b=>b.type!=="road"&&b.type!=="park"&&b.type!=="townhall"&&operational(b.anchor)&&!b.fire);if(candidates.length){const b=candidates[Math.floor(Math.random()*candidates.length)];b.fire=5;S.alerts++;addEvent(`Incendio en ${DEF[b.type].name}. La cobertura de bomberos reduce el riesgo, pero nunca lo elimina.`,"bad");}}
   if(runningSpeed>0&&fireActive)spreadFires(hours);
-  if(runningSpeed>0&&fireActive)for(const b of uniqueBuildings())if(b.fire){b.fire-=hours;if(b.fire<=0){b.fire=0;const protection=fireProtection(b);if(isHome(b)&&b.occ>0){const lost=b.occ*(.025+(1-protection)*.17);b.occ=Math.max(0,b.occ-lost);if(lost>=.5)addEvent(`El incendio residencial deja ${Math.round(lost)} víctimas o desplazados.`,"bad");}{if(b.level>1){b.level--;b.shadowParts=null;fitOccupancy();b.born=performance.now();buildFx.set(b,{kind:'downgrade',at:b.born});keepFxRunning(2000);soundFx('demolish');addEvent(`${DEF[b.type].name} queda gravemente dañado y baja un nivel.`,"bad");}else {clearBuilding(b);if(S.moving===b)cancelAction();if(S.selected!=null&&S.grid[S.selected]===b)closePopup();addEvent(`${DEF[b.type].name} ha quedado destruido por el incendio.`,"bad");}}}}
+  if(runningSpeed>0&&fireActive)for(const b of uniqueBuildings())if(b.fire){b.fire-=hours;if(b.fire<=0){b.fire=0;const protection=fireProtection(b);if(S.fireSafety>=90&&!S.debug)track().fireDone=true;if(isHome(b)&&b.occ>0){const lost=b.occ*(.025+(1-protection)*.17);b.occ=Math.max(0,b.occ-lost);if(lost>=.5)addEvent(`El incendio residencial deja ${Math.round(lost)} víctimas o desplazados.`,"bad");}{if(b.level>1){b.level--;b.shadowParts=null;fitOccupancy();b.born=performance.now();buildFx.set(b,{kind:'downgrade',at:b.born});keepFxRunning(2000);soundFx('demolish');addEvent(`${DEF[b.type].name} queda gravemente dañado y baja un nivel.`,"bad");}else {clearBuilding(b);if(S.moving===b)cancelAction();if(S.selected!=null&&S.grid[S.selected]===b)closePopup();addEvent(`${DEF[b.type].name} ha quedado destruido por el incendio.`,"bad");}}}}
   if(penaltyActive("school")&&S.pop>180&&S.education<85&&Math.random()<.0028*hours){const loss=S.debug?0:Math.min(Math.max(0,S.money),120+S.pop*.28*(1+(85-S.education)/40));changeMoney(-loss);addEvent(`Cobertura educativa insuficiente: falta personal cualificado y se pierden ${euro(loss)} de actividad.`,"bad");}
   if(recalc||alerts!==S.alerts||flooded!==isFlooding())calc();
   else if(!S.loan){S.debtService=0;S.balance=S.operatingBalance;}
@@ -2617,22 +2632,65 @@ function checkLevelUp(){
 // Milestones: time (first week, month and year of the city) and population (1,000 / 10,000 / 25,000). Each is
 // celebrated like a level-up (confetti, camera overview, window) plus fireworks over the city and its own music.
 // The reward is a share of the next city level's reward, so it stays balanced as the city grows.
+// 30 city milestones in rough play order. Each one: photo, fireworks and a reward that grows with its tier.
+// Keys of the original six (week, month, year, pop1000, pop10000, pop25000) are kept so old saves still match.
+const MILESTONE_TIERS={bronze:{name:'Bronce',factor:.3},silver:{name:'Plata',factor:.5},gold:{name:'Oro',factor:.8},platinum:{name:'Platino',factor:1.2}};
+const builtActive=type=>uniqueBuildings().some(b=>b.type===type&&operational(b.anchor));
+const cityHours=()=>visualHour()-CITY_START_HOUR,track=()=>(S.milestoneTrack??={});
 const CITY_START_HOUR=8,MILESTONES=[
- {key:'week',hours:7*24,title:'Primera semana',text:'La ciudad cumple su primera semana.',factor:.3},
- {key:'month',hours:30*24,title:'Primer mes',text:'La ciudad cumple su primer mes.',factor:.5},
- {key:'year',hours:360*24,title:'Primer año',text:'La ciudad cumple su primer año.',factor:1},
- {key:'pop1000',pop:1000,title:'1.000 habitantes',text:'La ciudad supera los 1.000 habitantes.',factor:.5},
- {key:'pop10000',pop:10000,title:'10.000 habitantes',text:'La ciudad supera los 10.000 habitantes.',factor:.6},
- {key:'pop25000',pop:25000,title:'25.000 habitantes',text:'La ciudad supera los 25.000 habitantes.',factor:.7}];
+ {key:'pop100',tier:'bronze',title:'Primeros vecinos',text:'La ciudad ya tiene 100 habitantes.',test:()=>S.pop>=100},
+ {key:'week',tier:'bronze',hours:7*24,title:'Primera semana',text:'La ciudad cumple su primera semana.'},
+ {key:'ordinance',tier:'bronze',title:'Primera ordenanza',text:'El Ayuntamiento aprueba su primera ordenanza.',test:()=>!!S.ordinance},
+ {key:'surplus',tier:'bronze',title:'Cuentas sanas',text:'Siete días seguidos con superávit.',test:()=>track().surplusSince!=null&&cityHours()-track().surplusSince>=7*24},
+ {key:'month',tier:'bronze',hours:30*24,title:'Primer mes',text:'La ciudad cumple su primer mes.'},
+ {key:'winter',tier:'bronze',title:'Primer invierno',text:'La ciudad supera su primer invierno.',test:()=>!!track().winterDone},
+ {key:'blackout',tier:'bronze',title:'A oscuras no',text:'La ciudad se recupera de su primer apagón.',test:()=>!!track().blackoutDone},
+ {key:'flood',tier:'bronze',title:'Tras la riada',text:'La ciudad supera su primera inundación.',test:()=>!!track().floodDone},
+ {key:'epidemic',tier:'silver',title:'Epidemia vencida',text:'La ciudad supera su primera epidemia.',test:()=>!!track().epidemicDone},
+ {key:'pop1000',tier:'bronze',pop:1000,title:'1.000 habitantes',text:'La ciudad supera los 1.000 habitantes.'},
+ {key:'wastewater',tier:'bronze',title:'Río limpio',text:'La primera depuradora ya limpia el agua.',test:()=>builtActive('wastewater')},
+ {key:'renewable',tier:'bronze',title:'Luz propia',text:'Primera central renovable en marcha.',test:()=>builtActive('solar')||builtActive('wind')||builtActive('solar_complex')},
+ {key:'fire',tier:'silver',title:'Contra el fuego',text:'Un incendio se supera con los bomberos al 90 % o más.',test:()=>!!track().fireDone},
+ {key:'port',tier:'bronze',title:'Puerta al río',text:'El primer puerto fluvial ya recibe cargueros.',test:()=>uniqueBuildings().some(b=>b.type==='port'&&operational(b.anchor)&&b.industryEfficiency>0)},
+ {key:'pop5000',tier:'silver',pop:5000,title:'5.000 habitantes',text:'La ciudad supera los 5.000 habitantes.'},
+ {key:'transit',tier:'silver',title:'Red de transporte',text:'Primer intercambiador de transporte público.',test:()=>builtActive('transit')},
+ {key:'million',tier:'silver',title:'Primer millón',text:'La tesorería alcanza 1.000.000 €.',test:()=>S.money>=1e6},
+ {key:'pop10000',tier:'silver',pop:10000,title:'10.000 habitantes',text:'La ciudad supera los 10.000 habitantes.'},
+ {key:'university',tier:'silver',title:'Ciudad del saber',text:'Abre la primera universidad.',test:()=>builtActive('university')},
+ {key:'cared',tier:'gold',title:'Ciudad cuidada',text:'Salud, educación, policía y bomberos al 90 % a la vez.',test:()=>S.cityLevel>=DEF.fire.unlock&&S.pop>0&&Math.min(S.health,S.education,S.security,S.fireSafety)>=90},
+ {key:'cleanair',tier:'gold',title:'Aire limpio',text:'Contaminación del 10 % o menos con más de 10.000 habitantes.',test:()=>S.pop>10000&&S.pollution<=10},
+ {key:'year',tier:'silver',hours:360*24,title:'Primer año',text:'La ciudad cumple su primer año.'},
+ {key:'pop25000',tier:'gold',pop:25000,title:'25.000 habitantes',text:'La ciudad supera los 25.000 habitantes.'},
+ {key:'nuclear',tier:'silver',title:'Átomo',text:'Primera central nuclear en marcha.',test:()=>builtActive('nuclear')},
+ {key:'nosmoke',tier:'platinum',title:'Sin humo',text:'Toda la energía es renovable con más de 5.000 habitantes.',test:()=>{if(S.pop<=5000)return false;const m=energyMix();return m.total>0&&m.share>=.999;}},
+ {key:'skyscraper',tier:'gold',title:'Rascacielos',text:'Primer edificio a nivel 8.',test:()=>uniqueBuildings().some(b=>b.type!=='road'&&b.level>=8)},
+ {key:'year2',tier:'gold',hours:720*24,title:'Segundo año',text:'La ciudad cumple su segundo año.'},
+ {key:'pop50000',tier:'platinum',pop:50000,title:'50.000 habitantes',text:'La ciudad supera los 50.000 habitantes.'},
+ {key:'album',tier:'platinum',title:'Álbum completo',text:'Todos los encargos de la ciudad cumplidos.',test:()=>POSTCARDS.every(c=>S.postcards.includes(c.id))},
+ {key:'resilient',tier:'silver',secret:true,title:'Resiliente',text:'La satisfacción vuelve a superar el 70 % tras haber caído por debajo del 40 %.',test:()=>!!track().moodLow&&S.happiness>70}
+];
+MILESTONES.forEach(m=>{m.factor=MILESTONE_TIERS[m.tier].factor;});
+function milestoneMet(m){return m.hours?cityHours()>=m.hours:m.pop?S.pop>=m.pop:!!m.test?.();}
+// Follow the situations some milestones need (an episode that starts and later ends).
+function trackMilestoneState(){
+ const k=track(),now=cityHours();
+ if(S.balance>0){k.surplusSince??=now;}else k.surplusSince=null;
+ if(seasonIndex()===3)k.inWinter=true;else if(k.inWinter&&seasonIndex()===0)k.winterDone=true;
+ const dark=S.powerUse>S.powerCap+.0001;if(dark)k.inBlackout=true;else if(k.inBlackout&&S.powerUse>0)k.blackoutDone=true;
+ if(isFlooding())k.inFlood=true;else if(k.inFlood)k.floodDone=true;
+ if(S.happiness<40&&S.pop>50)k.moodLow=true;
+}
 function milestoneReward(m){return Math.max(500,Math.round(LEVELS[Math.min(S.cityLevel,LEVELS.length-1)].reward*m.factor/100)*100);}
 function celebrationOpen(){return typeof document!=='undefined'&&!!(document.getElementById?.('levelModal')?.classList.contains('visible')||document.body?.classList.contains('levelUpPending'));}
 // One milestone at a time: the next one waits until the current window is closed.
 function checkMilestones(){
  if(S.gameOver||S.debug||celebrationOpen())return;
- S.milestones??=[];
- const m=MILESTONES.find(m=>!S.milestones.includes(m.key)&&(m.hours?visualHour()-CITY_START_HOUR>=m.hours:S.pop>=m.pop));if(!m)return;
+ S.milestones??=[];trackMilestoneState();
+ // Saves from before the 30 milestones: whatever is already true is recorded quietly, without a burst of celebrations.
+ if(S.milestoneLegacy){S.milestoneLegacy=false;const quiet=MILESTONES.filter(m=>!S.milestones.includes(m.key)&&milestoneMet(m));quiet.forEach(m=>S.milestones.push(m.key));if(quiet.length)addEvent(`Álbum · ${quiet.length} hitos ya conseguidos por la ciudad.`,'good');return;}
+ const m=MILESTONES.find(m=>!S.milestones.includes(m.key)&&milestoneMet(m));if(!m)return;
  S.milestones.push(m.key);requestPhoto([{id:m.key}]);const reward=milestoneReward(m);changeMoney(reward);
- addEvent(`Hito · ${m.text} Recompensa: ${euro(reward)}.`,'good');
+ addEvent(`Hito ${MILESTONE_TIERS[m.tier].name.toLowerCase()} · ${m.text} Recompensa: ${euro(reward)}.`,'good');
  celebrateMilestone(m,reward);
 }
 function debugMilestone(){if(!S.debug)return false;const m=MILESTONES.find(m=>!(S.milestones||[]).includes(m.key))||MILESTONES[0];celebrateMilestone(m,milestoneReward(m));return true;}
@@ -2666,7 +2724,7 @@ function advanceEpidemic(hours){
  }
  S.diseaseDays=Math.max(0,E.start+E.dur-S.day);
  if(S.diseaseDays<=0||!Object.keys(E.homes).length){
-  const lost=Math.round(E.lost);S.epidemic=null;S.diseaseDays=0;serviceRoadKey='';
+  const lost=Math.round(E.lost);S.epidemic=null;S.diseaseDays=0;serviceRoadKey='';if(!S.debug)track().epidemicDone=true;
   addEvent(lost>0?`Salud · Fin del brote: ${lost} vecinos han muerto o se han ido.`:'Salud · Fin del brote, sin víctimas: la cobertura sanitaria lo ha contenido.',lost>0?'bad':'good');
  }
 }
@@ -2730,8 +2788,9 @@ function celebrate(open,delay){
 }
 function showMilestoneModal(m,reward){
   $('#levelModal').classList.add('milestone');
+  $('#levelModal').dataset.tier=m.tier||'gold';
   $("#levelModalBadge").textContent='★';
-  $("#levelModalNum").textContent='Hito de la ciudad';
+  $("#levelModalNum").textContent=`Hito de ${MILESTONE_TIERS[m.tier]?.name.toLowerCase()||'oro'} · ${(S.milestones||[]).length} de ${MILESTONES.length}`;
   $("#levelModalName").textContent=m.title;
   $("#levelModalReward").innerHTML=`<span>Recompensa del hito</span><b>+${euro(reward)}</b>`;
   $('#levelModalUnlocks').innerHTML=`<p class="levelFoot">${m.text} ¡Fuegos artificiales en la ciudad!</p>`;
@@ -6421,9 +6480,16 @@ function cityMoments(state){
  return [...LEVELS.flatMap((lv,i)=>i>0&&i<=(state.cityLevel||1)-1?[{id:'level'+(i+1),title:'Nivel '+(i+1)+' · '+lv.name}]:[]),
  ...MILESTONES.filter(m=>state.milestones?.includes(m.key)).map(m=>({id:m.key,title:m.title}))];
 }
+// Every milestone with its tier medal; pending ones are dimmed and the secret one stays hidden until it is earned.
+function milestoneAlbumMarkup(){
+ const got=new Set(S.milestones||[]),medal={bronze:'B',silver:'P',gold:'O',platinum:'Pt'};
+ return `<h3>Hitos · ${MILESTONES.filter(m=>got.has(m.key)).length} / ${MILESTONES.length}</h3><div class="milestoneGrid">`+MILESTONES.map(m=>{const won=got.has(m.key),hidden=m.secret&&!won;
+  return `<span class="milestoneChip ${won?'':'pending'}" data-tier="${m.tier}" title="${hidden?'Hito secreto':MILESTONE_TIERS[m.tier].name+' · '+m.text}"><i>${medal[m.tier]}</i>${hidden?'¿Secreto?':m.title}</span>`;}).join('')+'</div>';
+}
 function albumMarkup(){
  const moments=cityMoments(S).sort((a,b)=>(S.photos?.[b.id]?.day||0)-(S.photos?.[a.id]?.day||0));
  return `<small>COLECCIÓN · ${S.postcards.length} / ${POSTCARDS.length}</small><p>${S.debug?'Encargos en pausa durante las pruebas.':'Al cumplir un encargo se fotografía tu ciudad. Puedes añadir una foto actual a los hitos que aún no tienen imagen.'}</p>`+
+ milestoneAlbumMarkup()+
  (moments.length?'<h3>Historia de la ciudad</h3>'+moments.map((card,i)=>`<section class="moment"><b>${card.title}</b>${photoPanel(card,i)}</section>`).join('')+'<h3>Encargos</h3>':'')+
  POSTCARDS.map((card,i)=>{
   const won=S.postcards.includes(card.id),locked=S.cityLevel<card.level;
@@ -6719,7 +6785,7 @@ async function cityRequest(path,method='GET',data){
  if(path==='city'&&method==='PUT')return {version:demoWrite({version:data.version+1,state:data.state})};
  throw new Error('No disponible en la demo.');
 }
-function citySnapshot(){syncTownhall();return {quickTools:quickTools().slice(),photos:{...S.photos},postcards:S.postcards.slice(),populationMilestone:S.populationMilestone||0,milestones:[...(S.milestones||[])],lastMigrationNet:S.lastMigrationNet||0,inventory:S.inventory.map(savedBuilding),weather:{...S.weather},ordinance:S.ordinance,ordinanceEverActivated:S.ordinanceEverActivated,civicRoad:S.civicRoad,municipalVersion:S.municipalVersion,format:4,width:W,height:H,gameOver:!!S.gameOver,cityName:S.cityName||'Mi ciudad',dayNight:S.dayNight!==false,tutorialDone:!!S.tutorialDone,tutorialStep:S.tutorialStep||0,adviceSeen:[...(S.adviceSeen||[])],newsSeen:[...(S.newsSeen||[])],mapSeed:S.mapSeed,money:S.money,day:S.day,clock:S.clock??S.day,tax:S.tax,cityLevel:S.cityLevel,diseaseDays:S.diseaseDays,epidemic:S.epidemic||null,crimeDays:S.crimeDays,alerts:S.alerts,debug:S.debug,landUnlocked:S.landUnlocked.slice(),river:S.river.slice(),...(S.forest?.some?.(Boolean)?{forest:S.forest.slice()}:{}),researchPoints:0,technologies:[...(S.technologies||[])],loan:S.loan?{...S.loan}:null,unlockAt:{...S.unlockAt},buildings:uniqueBuildings().map(b=>({type:b.type,...(b.type==='residential'?{yardTree:!!b.yardTree}:{}),level:b.level,w:b.w||1,h:b.h||1,...(b.parkLevels?{parkLevels:b.parkLevels.slice()}:{}),baseLevel:b.baseLevel||4,legacyFootprint:!!b.legacyFootprint,anchor:b.anchor,rot:b.rot||0,palette:b.palette||0,occ:b.occ||0,fire:Math.max(0,b.fire||0)}))};}
+function citySnapshot(){syncTownhall();return {quickTools:quickTools().slice(),photos:{...S.photos},postcards:S.postcards.slice(),populationMilestone:S.populationMilestone||0,milestones:[...(S.milestones||[])],milestoneTrack:S.milestoneTrack?{...S.milestoneTrack}:undefined,lastMigrationNet:S.lastMigrationNet||0,inventory:S.inventory.map(savedBuilding),weather:{...S.weather},ordinance:S.ordinance,ordinanceEverActivated:S.ordinanceEverActivated,civicRoad:S.civicRoad,municipalVersion:S.municipalVersion,format:4,width:W,height:H,gameOver:!!S.gameOver,cityName:S.cityName||'Mi ciudad',dayNight:S.dayNight!==false,tutorialDone:!!S.tutorialDone,tutorialStep:S.tutorialStep||0,adviceSeen:[...(S.adviceSeen||[])],newsSeen:[...(S.newsSeen||[])],mapSeed:S.mapSeed,money:S.money,day:S.day,clock:S.clock??S.day,tax:S.tax,cityLevel:S.cityLevel,diseaseDays:S.diseaseDays,epidemic:S.epidemic||null,crimeDays:S.crimeDays,alerts:S.alerts,debug:S.debug,landUnlocked:S.landUnlocked.slice(),river:S.river.slice(),...(S.forest?.some?.(Boolean)?{forest:S.forest.slice()}:{}),researchPoints:0,technologies:[...(S.technologies||[])],loan:S.loan?{...S.loan}:null,unlockAt:{...S.unlockAt},buildings:uniqueBuildings().map(b=>({type:b.type,...(b.type==='residential'?{yardTree:!!b.yardTree}:{}),level:b.level,w:b.w||1,h:b.h||1,...(b.parkLevels?{parkLevels:b.parkLevels.slice()}:{}),baseLevel:b.baseLevel||4,legacyFootprint:!!b.legacyFootprint,anchor:b.anchor,rot:b.rot||0,palette:b.palette||0,occ:b.occ||0,fire:Math.max(0,b.fire||0)}))};}
 function restoreCity(state){
  if(walk)endVisit();
  if(![1,2,3,4].includes(state.format)||![30,W].includes(state.width)||![24,H].includes(state.height))throw new Error('Esta partida necesita otra versión del juego.');
@@ -6736,7 +6802,7 @@ function restoreCity(state){
  next.tutorialStep=state.tutorialStep||0;next.adviceSeen=[...(state.adviceSeen||[])];next.newsSeen=[...(state.newsSeen||[])];
  next.cityName=state.cityName||'Mi ciudad';next.dayNight=state.dayNight!==false;next.tutorialDone=state.tutorialDone??state.buildings.length>0;
  if(state.format===1&&!next.river.some(Boolean)){const river=generateRiver(next.mapSeed);next.river=river.map((v,i)=>v&&!next.grid[i]);}
- next.researchPoints=0;next.technologies=[...new Set([...(state.technologies||[]),...state.buildings.filter(b=>TECHNOLOGIES[b.type]).map(b=>b.type)])];next.loan=state.loan||null;next.lastMigrationNet=state.lastMigrationNet||0;next.milestones=Array.isArray(state.milestones)?state.milestones.filter(k=>MILESTONES.some(m=>m.key===k)):[];next.populationMilestone=state.populationMilestone??([100,250,500,1000,2500,5000,10000,25000].filter(n=>state.buildings.filter(isHome).reduce((a,b)=>a+(b.occ||0),0)>=n).at(-1)||0);
+ next.researchPoints=0;next.technologies=[...new Set([...(state.technologies||[]),...state.buildings.filter(b=>TECHNOLOGIES[b.type]).map(b=>b.type)])];next.loan=state.loan||null;next.lastMigrationNet=state.lastMigrationNet||0;next.milestones=Array.isArray(state.milestones)?state.milestones.filter(k=>MILESTONES.some(m=>m.key===k)):[];next.milestoneTrack=state.milestoneTrack&&typeof state.milestoneTrack==='object'?{...state.milestoneTrack}:{};next.milestoneLegacy=!state.milestoneTrack;next.populationMilestone=state.populationMilestone??([100,250,500,1000,2500,5000,10000,25000].filter(n=>state.buildings.filter(isHome).reduce((a,b)=>a+(b.occ||0),0)>=n).at(-1)||0);
  for(const t of ORDER)if(DEF[t].unlock<=next.cityLevel&&next.unlockAt?.[t]==null)(next.unlockAt??={})[t]=next.day;
  S=next;$('#albumShortcut').classList.remove('newPrint');migrateMunicipality();S.lastMigrationLogHour=S.day;$$('.speed').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===0));cars=[];serviceCars=[];serviceRoadKey='';trafficRoutes=[];simulationClock=0;runningSpeed=0;markActivity();sceneryDirty=true;$('#taxInput').value=S.tax;$('#eventLog').innerHTML='';closePopup();renderAll();S.lastPopLog=S.pop;showNotice('Ciudad recuperada. El tiempo ha permanecido en pausa mientras estabas fuera.');
 }
