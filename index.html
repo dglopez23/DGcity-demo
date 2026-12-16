@@ -5084,7 +5084,7 @@ function modelFor(name,folder='Buildings'){
  let entry=modelStore.get(name);
  if(!entry){
   entry={state:'loading',model:null};modelStore.set(name,entry);
-  fetch(`models/${folder}/${name}.json`).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  fetch(`models/${folder}/${name}.json?v=${MODEL_REVISION}`).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
    .then(gltf=>{entry.model=buildModel(parseEmbeddedGLTF(gltf),name);entry.model.folder=folder;entry.state='ready';modelsReady++;sceneryDirty=true;shadowSceneKey='';refreshModelThumbs(name);wakeRender();})
    .catch(error=>{entry.state='missing';console.warn('Modelo no disponible, se usa el generador procedural:',name,error?.message||error);});
  }
@@ -5151,6 +5151,8 @@ function terrainProp(kind,x,z,s,variant,seed){
  sceneryProps.push({model,inst:[x,0,z,seed*Math.PI*2, s,s,s,1000+seed, 0,0,0,0, 0,-1,-1,0]});
 }
 // Demo: models ship as embedded glTF (.json) because the host does not serve .glb.
+// Bump MODEL_REVISION whenever a model file changes, so browsers do not keep the old copy.
+const MODEL_REVISION='20261216f';
 function parseEmbeddedGLTF(json){
  const uri=json.buffers?.[0]?.uri||'',b64=uri.slice(uri.indexOf(',')+1);let bytes;
  if(typeof Uint8Array.fromBase64==='function')bytes=Uint8Array.fromBase64(b64);else{const t=atob(b64);bytes=new Uint8Array(t.length);for(let i=0;i<t.length;i++)bytes[i]=t.charCodeAt(i);}
@@ -5275,7 +5277,7 @@ function buildModel(gltf,name){
   const node=gltf.json.nodes[index],matrix=mulMat(parentMatrix,trsMatrix(node)),role=node.name?.includes('__')?node.name.split('__').pop():'';
   if(node.mesh==null){if(role.startsWith('FX_')){const m=role.match(/^(FX_[A-Za-z_]+?)(?:_(\d+))?$/);(anchors[m[1]]??=[]).push({order:+(m[2]||0),point:[matrix[12],matrix[13],matrix[14]]});}}
   else{
-   const kind=role==='Rotor'?'rotor':role==='Cube'?'cube':role==='Armillary'?'armillary':/^Chimney_\d+$/.test(role)?'chimney':/^Wheel_/.test(role)?'wheel':/^Cargo_\d+$/.test(role)?'cargo':/^Bale_\d+$/.test(role)?'bale':role==='Press'?'press':role==='Crane'?'crane':/^Clarifier_\d+$/.test(role)?'clarifier':null,pivot=kind?[matrix[12],matrix[13],matrix[14]]:[0,0,0];
+   const kind=role==='Rotor'?'rotor':role==='Cube'?'cube':role==='Armillary'?'armillary':/^Chimney_\d+$/.test(role)?'chimney':/^Wheel_/.test(role)?'wheel':/^Cargo_\d+$/.test(role)?'cargo':/^Bale_\d+$/.test(role)?'bale':role==='Press'?'press':role==='Crane'?'crane':/^Clarifier_\d+$/.test(role)?'clarifier':/^Flag_\d+$/.test(role)?'flag':null,pivot=kind?[matrix[12],matrix[13],matrix[14]]:[0,0,0];
    const group=kind?newModelGroup():main,signalAxis=/^Signal_Y_/.test(role)?1:/^Signal_X_/.test(role)?0:-1;
    for(const primitive of gltf.json.meshes[node.mesh].primitives){
     const m=modelMaterial(gltf.json.materials?.[primitive.material]),lamp=road&&!kind&&signalAxis<0&&ROAD_LAMP_MATERIALS.has(m.name);
@@ -5526,6 +5528,8 @@ function modelPartMatrix(part,b){
  // Wastewater clarifiers: the bridge sweeps slowly round the tank while the plant runs (power and water).
  if(part.kind==='clarifier'){if(operational(b.anchor))b.clarifierAngle=(b.clarifierAngle||0)+Math.max(0,industryClock-(b.clarifierClock??industryClock))*.16;b.clarifierClock=industryClock;
   const a=(b.clarifierAngle||0)+part.order*1.9+(b.anchor||0),c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,px,py,pz,1];}
+ // Flags on poles swing in the breeze like the town hall banners (stronger in storms, still with reduced motion).
+ if(part.kind==='flag'){const breeze=quietMotion?.matches?0:isStorming()?.54:.27,a=breeze*Math.sin(industryClock*2.7-part.order*.85+(b.anchor||0)*.37),c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,px,py,pz,1];}
  if(part.kind==='cube'){const a=industryClock*.10,c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,px,py,pz,1];}
  // Armillary sphere: equator, ecliptic and globe turn slowly about the tilted polar axis of the model (glTF space).
  if(part.kind==='armillary'){const a=industryClock*.22+(b.anchor||0),c=Math.cos(a),s=Math.sin(a),t=1-c,[x,y,z]=ARMILLARY_AXIS;
